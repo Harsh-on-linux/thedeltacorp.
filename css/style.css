@@ -713,17 +713,14 @@ a {
     display: none;
   }
 
-  /* Founders — stack text centrally */
+  /* Founders — hide text on mobile as it's on the monolith */
   .founder-panel {
     justify-content: center;
     padding: 0 24px;
   }
 
-  .founder-panel:nth-child(odd) .founder-text,
-  .founder-panel:nth-child(even) .founder-text {
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
+  .founder-text {
+    display: none !important;
   }
 
   .founder-name {
