@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="230" y1="130" x2="580" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFB"/>
+      <stop offset="1" stop-color="#E9EEF1"/>
+    </linearGradient>
+    <pattern id="points" x="0" y="0" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r=".7" fill="#728391" fill-opacity=".25"/>
+    </pattern>
+  </defs>
+  <path fill="#E0E7EA" d="M0 0h800v600H0z"/>
+  <path fill="url(#points)" d="M0 0h800v600H0z"/>
+  <g transform="rotate(-12 400 300)">
+    <path d="M198 139h404v340H198z" fill="#C8D3DA" fill-opacity=".24"/>
+    <path d="M192 130h404v340H192z" fill="#EDF2F4" stroke="#6D8090" stroke-width=".9"/>
+    <path d="M192 165h404M227 130v340" stroke="#A9B6C0" stroke-width=".7"/>
+  </g>
+  <g transform="rotate(-6 400 300)">
+    <path d="M216 121h384v340H216z" fill="#D4DDE2" fill-opacity=".35"/>
+    <path d="M210 112h384v340H210z" fill="#F4F7F8" stroke="#6D8090" stroke-width=".9"/>
+    <path d="M210 147h384M245 112v340" stroke="#A9B6C0" stroke-width=".7"/>
+  </g>
+  <g transform="rotate(2 400 300)">
+    <path d="M225 105h364v350H225z" fill="#D5DEE3" fill-opacity=".45"/>
+    <path d="M220 96h364v350H220z" fill="url(#paper)" stroke="#4D6477"/>
+    <path d="M220 131h364M255 96v350" stroke="#9CADBA" stroke-width=".75"/>
+    <circle cx="237.5" cy="113.5" r="3" stroke="#6D8090" stroke-width=".75"/>
+    <path d="M279 157h127v91H279z" stroke="#8094A3" stroke-width=".75"/>
+    <path d="M279 157h127v16H279z" fill="#DBE4E9"/>
+    <path d="M422 157h136v91H422zM279 264h279v152H279z" stroke="#8094A3" stroke-width=".75"/>
+    <path d="M279 300h279M364 264v152M479 264v152" stroke="#B3C0C9" stroke-width=".7"/>
+    <path d="M293 188h72M293 200h93M293 212h57M436 185h91M436 197h65" stroke="#9BADBA" stroke-width=".9"/>
+    <path d="M293 285h37M378 285h42M493 285h36" stroke="#50697C" stroke-width="1.6"/>
+    <path d="M293 319h42M293 331h54M293 343h33M378 319h76M378 331h60M378 343h69M493 319h43M493 331h37M493 343h49" stroke="#B1BFC9" stroke-width=".9"/>
+    <path d="M378 378h62v22h-62z" fill="#D8E2E8"/>
+    <path d="M389 389h40" stroke="#6D8394" stroke-width=".8"/>
+  </g>
+  <path d="M117 109h28M131 95v28M641 482h28M655 468v28" stroke="#718594" stroke-width=".75"/>
+</svg>
