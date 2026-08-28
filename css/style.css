@@ -71,6 +71,16 @@ h2 { font-size: clamp(2rem, 3.2vw, 4rem); line-height: 1.12; letter-spacing: -.0
 .project h3 { font-size: 1.05rem; letter-spacing: -.025em; }
 .placeholder-label { color: var(--muted); font-size: .625rem; white-space: nowrap; padding-bottom: .2rem; }
 .work-footnote { color: var(--muted); font-size: .75rem; margin-top: 1.5rem; }
+/* Sticky staging is an enhancement; without JS the work flows normally. */
+@media (min-width: 901px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .motion-ready .work { height: 225svh; scroll-margin-top: -6rem; }
+  .motion-ready .work-stage { position: sticky; top: 0; height: 100svh; padding: 0; }
+  .motion-ready .work-heading { position: absolute; top: 13svh; left: var(--gutter); right: var(--gutter); margin: 0; }
+  .motion-ready .project-grid { position: absolute; top: 29svh; bottom: 10svh; left: var(--gutter); right: var(--gutter); height: auto; gap: 1.5rem; }
+  .motion-ready .work-footnote { position: absolute; bottom: 4svh; left: var(--gutter); margin: 0; }
+  .motion-ready .project { will-change: transform; }
+  .motion-ready .project-art img { object-fit: contain; }
+}
 .studio { position: relative; background: var(--paper); border-block: 1px solid var(--line); padding: 8rem var(--gutter) 6rem; }
 .studio-intro, .studio-details { display: grid; grid-template-columns: 30% 70%; }
 .studio-intro > .eyebrow { max-width: 180px; padding-top: 1rem; }
