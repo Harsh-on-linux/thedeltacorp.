@@ -19,6 +19,9 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `js/main.js` initializes page interactions.
 - `js/grid.js` handles the scroll-responsive grid.
 - `AGENTS.md` describes design, accessibility, verification, and Git workflow expectations.
+- `assets/` holds the favicon and three original vector placeholder illustrations.
+- `tests/grid-math.test.mjs` protects interpolation and scroll-range edge cases.
+- `scripts/check-site.mjs` verifies page anchors, local assets, and module references.
 
 ## Adding real projects
 
@@ -28,7 +31,21 @@ Do not treat an illustrative project slot as a shipped product or use invented r
 
 ## Verification
 
-Run `node --check js/main.js` and the same syntax check for other changed JavaScript files. In a browser, check desktop and mobile layouts, scrolling, keyboard focus, reduced motion, navigation, and contact links. Content should remain readable without JavaScript.
+Run these checks locally; the GitHub Actions workflow runs them on branches and pull requests:
+
+```sh
+node --check js/main.js
+node --check js/grid.js
+node --check js/grid-math.js
+node scripts/check-site.mjs
+node --test tests/grid-math.test.mjs
+```
+
+In a browser, check desktop and mobile layouts, scrolling, keyboard focus, reduced motion, navigation, and contact links. Content should remain readable without JavaScript.
+
+The scroll stage is enabled only above 900px wide and at least 680px high, with no reduced-motion preference. It does not intercept scrolling. Other viewports use normal document flow. The grid renderer stops requesting frames once its positions settle and pauses in background tabs.
+
+The December 4 redesign was checked in the localhost browser at widths of 320, 390, 768, 1280, and 1440px, plus a 1024×600 short viewport. No horizontal page overflow, missing images, or console warnings/errors were observed. The desktop grid transition, section navigation, skip-link focus, and copy-email feedback were exercised. All seven geometry tests passed. Reduced-motion and JavaScript-free fallback were reviewed in source; they were not separately emulated in the browser.
 
 See `AGENTS.md` before making changes. Use focused branches and meaningful commits, and record validation in the corresponding pull request.
 
