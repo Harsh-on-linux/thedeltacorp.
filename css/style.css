@@ -17,6 +17,7 @@ a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
 h1, h2, h3, p { margin: 0; }
+main:focus { outline: none; }
 h1, h2, h3 { font-weight: 500; }
 svg, img { display: block; }
 .mono { font-family: var(--mono); }
