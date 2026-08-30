@@ -1,0 +1,25 @@
+name: Site checks
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/main.js
+          node --check js/grid.js
+          node --check js/grid-math.js
+      - name: Check page links and local assets
+        run: node scripts/check-site.mjs
+      - name: Test scroll geometry
+        run: node --test tests/grid-math.test.mjs
