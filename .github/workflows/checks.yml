@@ -19,7 +19,8 @@ jobs:
           node --check js/main.js
           node --check js/grid.js
           node --check js/grid-math.js
+          node --check js/scene-math.js
       - name: Check page links and local assets
         run: node scripts/check-site.mjs
       - name: Test scroll geometry
-        run: node --test tests/grid-math.test.mjs
+        run: node --test tests/*.test.mjs

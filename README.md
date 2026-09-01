@@ -1,6 +1,6 @@
 # TheDeltaCorp
 
-A lightweight landing page for a three-person software studio. The design uses fine grid lines, generous whitespace, and scroll-driven transitions to introduce the studio, its project space, and the people behind it.
+A buildless landing page for a three-person software studio. Four scenes share one stationary viewport: home, work, studio, and contact. Native scrolling changes the frame geometry and replaces the content rather than moving sections up the screen.
 
 ## Preview locally
 
@@ -17,17 +17,20 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `index.html` contains the page structure, studio copy, and project slots.
 - `css/style.css` defines the responsive layout, typography, grid, and interaction states.
 - `js/main.js` initializes page interactions.
-- `js/grid.js` handles the scroll-responsive grid.
+- `js/grid.js` manages the stationary scenes and three morphing SVG paths.
+- `js/scene-math.js` defines scene visibility and geometry transition progress.
 - `AGENTS.md` describes design, accessibility, verification, and Git workflow expectations.
-- `assets/` holds the favicon and three original vector placeholder illustrations.
+- `assets/fonts/` contains the self-hosted Instrument Serif Italic wordmark font and its license.
 - `tests/grid-math.test.mjs` protects interpolation and scroll-range edge cases.
+- `tests/scene-math.test.mjs` protects scene separation, blank transitions, and point interpolation.
 - `scripts/check-site.mjs` verifies page anchors, local assets, and module references.
+- `docs/design.md` records the clarified design plan and transition phases.
 
 ## Adding real projects
 
-Project entries are placeholders until the studio supplies the final work. Replace each slot's title, description, category, and visual with verified project information. Add a project link only when its destination exists. Remove the placeholder label when the entry is ready to publish, and preserve the surrounding semantic structure and responsive grid behavior.
+The numbered work slots are intentionally empty placeholders. Replace a slot with verified project information when the studio supplies it. Add a link only when its destination exists, and retain the scene layout and accessible reading order.
 
-Do not treat an illustrative project slot as a shipped product or use invented results to fill the layout.
+Do not invent product names, capabilities, results, or decorative artwork to fill an empty slot.
 
 ## Verification
 
@@ -37,18 +40,21 @@ Run these checks locally; the GitHub Actions workflow runs them on branches and 
 node --check js/main.js
 node --check js/grid.js
 node --check js/grid-math.js
+node --check js/scene-math.js
 node scripts/check-site.mjs
-node --test tests/grid-math.test.mjs
+node --test tests/*.test.mjs
 ```
 
-In a browser, check desktop and mobile layouts, scrolling, keyboard focus, reduced motion, navigation, and contact links. Content should remain readable without JavaScript.
+In a browser, check scene changes, keyboard focus, deep links, navigation, contact actions, mobile layouts, and natural-flow fallbacks. Content must remain readable without JavaScript.
 
-The scroll stage is enabled only above 900px wide and at least 680px high, with no reduced-motion preference. It does not intercept scrolling. Other viewports use normal document flow. The grid renderer stops requesting frames once its positions settle and pauses in background tabs.
+Enhanced mode requires a viewport at least 320px wide and 620px high, with no reduced-motion preference. A sticky viewport holds four absolute scenes while a `400svh` main element provides native scroll progress. Outgoing content fades away before incoming content appears. Inactive scenes are inert and hidden from assistive technology; a scene becomes active only above `.5` opacity. Header anchors map to scene positions and preserve hash navigation.
 
-The December 4 redesign was checked in the localhost browser at widths of 320, 390, 768, 1280, and 1440px, plus a 1024×600 short viewport. No horizontal page overflow, missing images, or console warnings/errors were observed. The desktop grid transition, section navigation, skip-link focus, and copy-email feedback were exercised. All seven geometry tests passed. Reduced-motion and JavaScript-free fallback were reviewed in source; they were not separately emulated in the browser.
+JavaScript-free, reduced-motion, narrow, and short viewports use normal document flow. Rendering should stop when geometry settles and pause in background tabs.
+
+The clarified implementation passed all 14 math tests, JavaScript syntax checks, and site integrity checks, including the local WOFF2 file. Browser verification covered actual CSS viewports of 320×620, 390×844, 768×1024, and 1440×900 without horizontal overflow. The stage stayed at viewport position zero while scrolling; outgoing content cleared completely during the morph interval. Navigation, reverse transitions, reloads at `#studio`, browser back, skip-link focus, copy-email feedback, and resizing into and out of the 1024×600 natural-flow fallback were exercised. The studio scene survived the mode change. No console warnings or errors were observed. Reduced-motion and JavaScript-free behavior were reviewed in source, not separately browser-emulated.
 
 See `AGENTS.md` before making changes. Use focused branches and meaningful commits, and record validation in the corresponding pull request.
 
 ## History provenance
 
-This redesign was implemented on December 4, 2026. At the repository owner's explicit request, its new Git author and committer dates use selected previously empty days in August 2026: August 24, 25, 26, 28, and 30. These are retrospective timestamps, not a record of when the work was performed. The original August 18–19 commits are preserved. GitHub PR creation and merge times retain their actual dates.
+The redesign and its clarified follow-up were implemented on December 4, 2026. At the repository owner's explicit request, the first redesign uses retrospective Git author and committer dates on August 24, 25, 26, 28, and 30, 2026. The follow-up continues that authorized workflow on September 1, 2026, a verified previously empty date. These timestamps do not record when the work was performed. The original August 18–19 commits are preserved. GitHub PR creation and merge times retain their actual dates.
