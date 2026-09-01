@@ -6,18 +6,23 @@ TheDeltaCorp is a three-person software studio building focused utilities. This 
 
 ## Design
 
-- Use an off-white background, dark typography, fine grid rules, and generous whitespace. The reference is a compositional guide, not a page to copy.
-- Let the grid lines move smoothly with scroll and resolve into layouts that hold the content. Keep motion purposeful and preserve readability throughout transitions.
-- Keep project slots explicitly labeled as placeholders until real project information is supplied. Do not invent shipped products, customers, metrics, testimonials, or working project destinations.
-- Preserve the studio's compact, professional voice. Prefer precise copy to filler.
+- The clarified design supersedes the earlier reference-like grid and vertically scrolling sections. Use one stationary viewport in enhanced mode; content disappears before the next scene appears.
+- Use three finite SVG stepped-frame/divider paths that reshape between home, work, studio, and contact. Each rule must define a useful content boundary. Do not reproduce the reference's full-page grid.
+- Set the wordmark in self-hosted Instrument Serif Italic. Do not restore delta logos, the delta definition, kickers, invented metaphors, decorative artwork, or team symbols.
+- Keep only functional navigation, factual studio copy, contact actions, and clearly numbered empty project placeholders. Add project names, claims, or links only when supplied and verified.
+- Keep the off-white background, dark typography, and generous whitespace. Every visible element needs a content or interaction purpose.
 - Support narrow mobile screens and large desktop screens without horizontal overflow.
 
 ## Implementation and accessibility
 
 - Prefer semantic HTML, CSS, and small native JavaScript modules. Do not add a framework, build pipeline, or CDN dependency without a concrete need.
-- Keep page content usable if JavaScript fails. Do not hide essential content behind animation initialization.
+- Default HTML must use natural document flow. Enhance only at widths of at least 320px and heights of at least 620px, with no reduced-motion preference.
+- Enhanced mode uses four absolute scenes in one sticky viewport and a `400svh` main scroll range. Native page scroll drives scene progress; do not intercept wheel or touch scrolling.
+- Fade outgoing content away, reshape the paths, then introduce the next scene. Scene content must not move vertically through the viewport or overlap during transitions.
+- Mark inactive scenes `inert` and `aria-hidden`. A scene becomes interactive only when its opacity exceeds `.5`; handle focus before hiding a focused scene.
+- Map header anchors to scene positions, preserve hash deep links, and manage keyboard focus. Keep page content usable if JavaScript fails.
 - Use real links and buttons, visible keyboard focus, meaningful labels, and sensible heading order. Keep touch targets comfortable.
-- Respect `prefers-reduced-motion`; provide a static grid and avoid forced smooth scrolling for visitors requesting reduced motion.
+- Reduced-motion, narrow, and short viewports use natural document flow. Avoid forced smooth scrolling for visitors requesting reduced motion.
 - Recalculate viewport-dependent geometry on resize. Avoid unnecessary work when the page is hidden and keep scroll work lightweight.
 - Keep credentials, local environment files, browser artifacts, and generated screenshots out of version control.
 
@@ -29,7 +34,7 @@ From the repository root, serve the page with:
 python -m http.server 4173
 ```
 
-Open `http://localhost:4173` and check the first view, scroll transitions, project placeholders, team content, navigation, and contact link. Check desktop and mobile layouts, keyboard navigation, reduced motion, console errors, and missing assets when browser tooling is available. Report any verification limit honestly.
+Open `http://localhost:4173` and check stationary scene transitions, empty project slots, team content, navigation, hash deep links, and contact actions. Check desktop and mobile layouts, keyboard focus, reduced motion, natural-flow fallbacks, console errors, and missing assets when browser tooling is available. Report verification limits honestly.
 
 Check JavaScript syntax after edits:
 
@@ -37,7 +42,7 @@ Check JavaScript syntax after edits:
 node --check js/main.js
 ```
 
-Run the same syntax check for other JavaScript files that changed. Add tests when they protect meaningful behavior; avoid tests that merely repeat static markup.
+Run the same syntax check for other JavaScript files that changed, `node scripts/check-site.mjs`, and `node --test tests/*.test.mjs`. Scene tests must protect the blank transition interval and prevent overlapping visible content. Add tests for meaningful behavior; avoid tests that merely repeat markup.
 
 ## Branches, commits, and pull requests
 
@@ -46,5 +51,5 @@ Run the same syntax check for other JavaScript files that changed. Add tests whe
 - Preserve existing history. Do not rewrite unrelated commits or force-push.
 - Use a pull request for each coherent branch, summarize the resulting behavior and actual validation, and merge after the relevant checks pass. Prefer merge commits when preserving branch boundaries is requested.
 - Do not claim a remote push, PR, check, or merge succeeded without confirming its result. If remote access fails, retain completed local work and report the exact limitation.
-- Use actual author and committer dates by default. Override dates only when the user explicitly authorizes it; never infer permission from a contribution graph or this file. The current redesign request explicitly authorized retrospective August 2026 dates. Document retrospective work transparently rather than presenting selected dates as the dates the work was performed.
+- Use actual author and committer dates by default. Override dates only when the user explicitly authorizes it; never infer permission from a contribution graph or this file. The user authorized retrospective dating for this redesign. Its clarified follow-up continues on September 1, 2026, a verified empty contribution date after the first redesign's August dates. This records the current workflow and does not authorize backdating unrelated future work. Preserve the actual December 4, 2026 implementation date in the documentation.
 - PR creation and merge timestamps are controlled by the hosting service. Do not claim that changing Git commit dates changes those timestamps.

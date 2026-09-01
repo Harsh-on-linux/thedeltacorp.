@@ -18,11 +18,17 @@ for (const [, attribute, target] of html.matchAll(/\b(src|href)="([^"]*)"/g)) {
   }
 }
 
-for (const module of ['main.js', 'grid.js', 'grid-math.js']) {
+for (const module of ['main.js', 'grid.js', 'grid-math.js', 'scene-math.js']) {
   const path = resolve(root, 'js', module);
   const source = readFileSync(path, 'utf8');
   for (const [, dependency] of source.matchAll(/from\s+['"](\.[^'"]+)['"]/g)) {
     assert.ok(existsSync(resolve(dirname(path), dependency)), `Missing module ${dependency}`);
   }
 }
+const css = readFileSync(resolve(root, 'css/style.css'), 'utf8');
+for (const [, dependency] of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)) {
+  assert.ok(existsSync(resolve(root, 'css', dependency)), `Missing stylesheet asset ${dependency}`);
+}
+const font = readFileSync(resolve(root, 'assets/fonts/instrument-serif-italic.woff2'));
+assert.equal(font.subarray(0, 4).toString(), 'wOF2', 'The self-hosted font must be WOFF2');
 console.log('Site integrity passed: unique headings/IDs, anchors, local assets, and module imports.');
