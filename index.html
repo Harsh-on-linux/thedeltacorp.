@@ -3,103 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TheDeltaCorp — Less friction. Better software.</title>
-  <meta name="description" content="An independent, three-person software studio. We make small, considered tools for the things that get in your way.">
-  <meta name="theme-color" content="#f9faf7">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>TheDeltaCorp — Independent software studio</title>
+  <meta name="description" content="TheDeltaCorp is an independent, three-person software studio building focused utilities.">
+  <meta name="theme-color" content="#f5f5f0">
+  <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="grid-plane" aria-hidden="true">
-    <svg id="grid-lines" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-      <g class="grid-vertical">
-        <line x1="60" x2="60" y1="0" y2="1000"/>
-        <line x1="325" x2="325" y1="0" y2="1000"/>
-        <line x1="505" x2="505" y1="0" y2="1000"/>
-        <line x1="585" x2="585" y1="0" y2="1000"/>
-        <line x1="760" x2="760" y1="0" y2="1000"/>
-        <line x1="940" x2="940" y1="0" y2="1000"/>
-      </g>
-      <g class="grid-horizontal">
-        <line x1="0" x2="1000" y1="100" y2="100"/>
-        <line x1="0" x2="1000" y1="412" y2="412"/>
-        <line x1="0" x2="1000" y1="435" y2="435"/>
-        <line x1="0" x2="1000" y1="572" y2="572"/>
-        <line x1="0" x2="1000" y1="900" y2="900"/>
-      </g>
-    </svg>
-  </div>
   <header class="site-header">
-    <a class="header-mark" href="#home" aria-label="TheDeltaCorp home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28H2L16 3Zm0 9L7.7 25h16.6L16 12Z" fill="currentColor"/></svg>
-      <span>Independent<br>software studio</span>
-    </a>
-    <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#studio">Studio</a></nav>
-    <a class="header-contact" href="mailto:hello@thedeltacorp.in">Get in touch<span class="contact-dot" aria-hidden="true"></span></a>
+    <a href="#home" class="home-link">Home</a>
+    <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
   </header>
-  <main id="main" tabindex="-1">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="hero-identity">
-        <p class="wordmark-kicker mono">Small team. Considered software.</p>
-        <h1 id="hero-title"><svg class="delta-mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3 43 40H1L22 3Zm0 13L10.6 36h22.8L22 16Z" fill="currentColor"/></svg><span>theDeltaCorp<span class="wordmark-period">.</span></span></h1>
-        <p class="wordmark-caption mono">Software &amp; useful things</p>
-        <div class="hero-definition">
-          <p class="definition-term">/delta/ <span class="mono">a small change.</span></p>
-          <p>We make small, sharp tools for the things<br class="desktop-break"> that get in your way. Less friction. More flow.</p>
-        </div>
-      </div>
-      <div class="hero-bottom mono">
-        <a class="explore-link" href="#work"><span class="scroll-track" aria-hidden="true"></span>Scroll to unfold</a>
-        <span class="hero-note">Three people. One shared instinct: make it useful.</span>
-        <span class="hero-location">Independent, by design.</span>
-      </div>
-    </section>
-    <section class="work" id="work" aria-labelledby="work-title">
-      <div class="work-stage">
-        <div class="work-heading">
-          <div><p class="eyebrow mono">Room for what’s next</p><h2 id="work-title">The work, taking shape.</h2></div>
-          <p class="work-intro">A few spaces for our next useful things.<br>Real projects will live here soon.</p>
-        </div>
+  <main id="main" class="scene-flow" tabindex="-1">
+    <div class="scene-stage">
+      <svg class="frame-grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+        <path id="frame-outline" d="M70 210 L400 210 L400 140 L930 140 L930 850 L70 850 L70 210"/>
+        <path id="frame-upper" d="M700 140 L700 360 L930 360"/>
+        <path id="frame-lower" d="M70 740 L380 740 L380 850"/>
+      </svg>
+      <section class="scene scene-home" id="home" aria-labelledby="hero-title" tabindex="-1">
+        <p class="home-description">Independent software studio.<br>Small tools for everyday software.</p>
+        <h1 id="hero-title" class="wordmark">theDeltaCorp.</h1>
+        <a href="#work" class="scroll-link">Scroll to explore</a>
+      </section>
+      <section class="scene scene-work" id="work" aria-labelledby="work-title" tabindex="-1">
+        <div class="work-heading"><h2 id="work-title">Work</h2><p>Project spaces. Details to follow.</p></div>
         <div class="project-grid">
-          <article class="project project-featured">
-            <div class="project-art art-field"><img src="assets/field.svg" alt="" width="800" height="600"></div>
-            <div class="project-caption"><div><span class="project-kind mono">Browser tools</span><h3>A smoother everyday.</h3></div><span class="placeholder-label mono">Project placeholder</span></div>
-          </article>
-          <article class="project project-relay">
-            <div class="project-art art-relay"><img src="assets/relay.svg" alt="" width="800" height="600" loading="lazy"></div>
-            <div class="project-caption"><div><span class="project-kind mono">Developer utilities</span><h3>A little more headspace.</h3></div><span class="placeholder-label mono">Project placeholder</span></div>
-          </article>
-          <article class="project project-still">
-            <div class="project-art art-still"><img src="assets/still.svg" alt="" width="800" height="600" loading="lazy"></div>
-            <div class="project-caption"><div><span class="project-kind mono">Small experiments</span><h3>Good things start small.</h3></div><span class="placeholder-label mono">Project placeholder</span></div>
-          </article>
+          <article class="project project-one"><h3>Project 01</h3><p>Placeholder</p></article>
+          <article class="project project-two"><h3>Project 02</h3><p>Placeholder</p></article>
+          <article class="project project-three"><h3>Project 03</h3><p>Placeholder</p></article>
         </div>
-        <p class="work-footnote mono">Built around a real need. Finished with care.</p>
-      </div>
-    </section>
-    <section class="studio" id="studio" aria-labelledby="studio-title">
-      <div class="studio-intro">
-        <p class="eyebrow mono">The thinking behind the things.</p>
-        <div class="studio-statement"><h2 id="studio-title">Small tools.<br>A lasting difference.</h2><p>Not every problem needs a platform. Sometimes it needs one small thing, made really well.</p></div>
-      </div>
-      <div class="studio-details">
-        <p class="studio-aside mono">Independent in spirit.<br>Deliberate in practice.</p>
-        <div class="studio-copy"><p>We’re Harsh, Pranav, and Ashmit. Three people who notice the friction in everyday software — and would rather build a fix than work around it.</p><p>Our approach is simple: find a real need, keep the scope focused, and care about the details. Useful comes first.</p></div>
-      </div>
-      <div class="team" aria-label="The founders">
-        <article class="teammate"><div class="team-symbol symbol-systems" aria-hidden="true"><i></i><i></i><i></i></div><p class="mono team-label">Co-founder</p><h3>Harsh</h3><p>Backend &amp; infrastructure</p></article>
-        <article class="teammate"><div class="team-symbol symbol-design" aria-hidden="true"><i></i><i></i></div><p class="mono team-label">Co-founder</p><h3>Pranav</h3><p>Product &amp; design</p></article>
-        <article class="teammate"><div class="team-symbol symbol-growth" aria-hidden="true"><i></i><i></i><i></i></div><p class="mono team-label">Co-founder</p><h3>Ashmit</h3><p>Growth &amp; operations</p></article>
-      </div>
-    </section>
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <p class="eyebrow mono">A useful conversation.</p>
-      <div class="contact-body"><h2 id="contact-title">What’s getting<br>in your way?</h2><div class="contact-details"><p>Tell us about the little thing<br>that could work better.</p><a class="email-link" href="mailto:hello@thedeltacorp.in">hello@thedeltacorp.in</a><button class="copy-email mono" type="button" hidden>Copy email</button><span id="copy-status" class="copy-status mono" role="status"></span></div></div>
-      <div class="contact-bottom"><a class="footer-wordmark" href="#home">theDeltaCorp.</a><p class="mono">Small, sharp, finished.</p><a class="github-link" href="https://github.com/Harsh-on-linux/thedeltacorp.">Find us on GitHub</a></div>
-    </section>
+      </section>
+      <section class="scene scene-studio" id="studio" aria-labelledby="studio-title" tabindex="-1">
+        <div class="studio-heading"><h2 id="studio-title">Studio</h2><p>Three people building<br>focused software utilities.</p></div>
+        <p class="studio-copy">We’re Harsh, Pranav, and Ashmit. We build small tools that solve specific problems in everyday software.</p>
+        <dl class="team"><div><dt>Harsh</dt><dd>Backend &amp; infrastructure</dd></div><div><dt>Pranav</dt><dd>Product &amp; design</dd></div><div><dt>Ashmit</dt><dd>Growth &amp; operations</dd></div></dl>
+      </section>
+      <section class="scene scene-contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+        <p class="contact-label">Contact</p>
+        <div class="contact-content"><h2 id="contact-title">Let’s talk.</h2><a class="email-link" href="mailto:hello@thedeltacorp.in">hello@thedeltacorp.in</a><div class="copy-row"><button class="copy-email" type="button" hidden>Copy email</button><span id="copy-status" role="status"></span></div></div>
+        <a class="github-link" href="https://github.com/Harsh-on-linux/thedeltacorp.">GitHub</a>
+        <p class="copyright">© 2026 TheDeltaCorp</p>
+      </section>
+    </div>
   </main>
-  <footer class="site-footer"><span class="mono">© 2026 TheDeltaCorp</span><span class="mono">A small change can make all the difference.</span><a class="mono" href="#home">Back to the top</a></footer>
 </body>
 </html>
