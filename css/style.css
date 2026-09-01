@@ -66,8 +66,9 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
 .github-link { display: inline-block; margin-top: 4rem; padding-block: .75rem; font-size: .875rem; }
 .copyright { color: var(--muted); font-size: .8125rem; margin-top: 2rem; }
 /* The default document above stays complete without animation support. */
-@media (min-width: 360px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
-  .scenes-ready { scroll-padding-top: 0; }
+@media (min-width: 320px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .scenes-ready { scroll-padding-top: 0; scrollbar-width: none; }
+  .scenes-ready::-webkit-scrollbar { display: none; }
   .scenes-ready .site-header { position: fixed; }
   .scenes-ready .scene-flow { height: 400svh; }
   .scenes-ready .scene-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
@@ -106,7 +107,7 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
   .project { padding: 1.5rem; }
   .team > div { flex-direction: column; gap: .25rem; }
   .scenes-ready .wordmark { left: 10%; top: 45%; font-size: 12.6vw; }
-  .scenes-ready .home-description { left: 43%; top: 24%; width: 46%; font-size: .875rem; }
+  .scenes-ready .home-description { left: 43%; top: 23%; width: 46%; font-size: .875rem; }
   .scenes-ready .scroll-link { top: 78%; font-size: .8125rem; }
   .scenes-ready .work-heading { top: 12%; }
   .scenes-ready .work-heading h2 { font-size: 1.75rem; }
@@ -119,7 +120,7 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
   .scenes-ready .studio-heading h2 { font-size: 2rem; }
   .scenes-ready .studio-heading p { margin-top: 1rem; font-size: .9375rem; }
   .scenes-ready .studio-heading br { display: none; }
-  .scenes-ready .studio-copy { top: 40%; left: 11%; width: 78%; font-size: 1.05rem; }
+  .scenes-ready .studio-copy { top: 39%; left: 11%; width: 78%; font-size: 1rem; }
   .scenes-ready .team { top: 58%; left: 11%; right: 11%; }
   .scenes-ready .team > div { flex-direction: row; align-items: baseline; padding-block: .7rem; }
   .scenes-ready .team dt { font-size: 1rem; }
