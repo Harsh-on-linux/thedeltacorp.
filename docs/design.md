@@ -12,7 +12,7 @@ Use paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, rules `#d2d2cc`, and c
 
 ## Opening
 
-On the first eligible home visit per tab session, draw only the four white inner logo seams and the central rectangle with a blue tint on black. Keep the outer triangle absent from the intro. Each seam continues from its actual aperture corner into a shutter boundary. Four shutters move outward along the aperture's edge normals, carrying their matching lines with them. An expanding rectangle limits the reveal to the logo's aperture before it reaches the rest of the screen.
+On the first eligible home visit per tab session, draw four white lines inward from the screen edges along the actual logo seams. All four lines reach their aperture corners before the central rectangle draws with a blue tint on black. Keep the outer triangle absent from the intro. Four shutters move outward along the aperture's edge normals, carrying their matching lines with them. An expanding rectangle limits the reveal to the logo's aperture before it reaches the rest of the screen.
 
 Use 1.25 seconds for drawing and holding the inner lines, then 2 seconds for the opening. All shutters and the expanding aperture share `cubic-bezier(.45, 0, .55, 1)` for gradual acceleration and deceleration. Calculate viewport geometry before playback and animate with CSS. Keep the full sequence to about 3.25 seconds, without capturing native scrolling or keyboard navigation.
 

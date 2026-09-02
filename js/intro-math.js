@@ -59,5 +59,6 @@ export function introGeometry(width, height) {
       revealScale = Math.max(revealScale, -projection / inset);
     });
   });
-  return { width, height, logo, center, opening, shutters, revealScale: revealScale + 1 };
+  const seams = hits.map((from, i) => ({ from, to: opening[i] }));
+  return { width, height, logo, center, opening, seams, shutters, revealScale: revealScale + 1 };
 }

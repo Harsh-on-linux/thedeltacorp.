@@ -62,6 +62,33 @@ test('shutters meet on the logo aperture and continue along its actual outgoing 
   }
 });
 
+test('drawing lines start at screen edges and travel inward to their aperture corners', () => {
+  for (const [width, height] of viewports) {
+    const { seams, opening, logo } = introGeometry(width, height);
+    assert.equal(seams.length, 4);
+    seams.forEach(({ from, to }, i) => {
+      assert.ok(Math.min(Math.abs(from[0]), Math.abs(from[0] - width), Math.abs(from[1]), Math.abs(from[1] - height)) < 1e-7,
+        `${width}×${height}: drawing begins at a screen edge`);
+      assert.deepEqual(to, opening[i], 'Drawing finishes at the matching central rectangle corner');
+      const inward = subtract(to, from);
+      const logoInward = subtract(aperture[i], seamEnds[i]);
+      close(cross(inward, logoInward) / Math.hypot(...logoInward), 0);
+      assert.ok(dot(inward, logoInward) > 0, 'Path direction runs inward along the actual logo seam');
+      assert.ok(Math.hypot(...inward) > Math.hypot(...logoInward) * logo.scale + 1,
+        'The drawing reaches beyond the former short seam inside the logo');
+      assert.ok(from[0] < logo.x || from[0] > logo.x + 252 * logo.scale
+        || from[1] < logo.y || from[1] > logo.y + 220 * logo.scale,
+      'The starting point lies outside the logo silhouette bounds');
+      for (const progress of [0, .25, .5, .75, 1]) {
+        const point = from.map((value, axis) => value + inward[axis] * progress);
+        assert.ok(point[0] >= -1e-7 && point[0] <= width + 1e-7
+          && point[1] >= -1e-7 && point[1] <= height + 1e-7,
+        'The drawing remains inside the viewport on its way to the rectangle');
+      }
+    });
+  }
+});
+
 test('shutters cover the viewport exactly once outside the actual center rectangle', () => {
   for (const [width, height] of viewports) {
     const { opening, shutters, center } = introGeometry(width, height);

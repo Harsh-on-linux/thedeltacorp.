@@ -1,6 +1,6 @@
 import { createIntroArt } from './intro-art.js';
 
-const SESSION_KEY = 'tdc-intro-inner-lines-v3-seen';
+const SESSION_KEY = 'tdc-intro-edge-lines-v4-seen';
 
 export function shouldPlayIntro({ enhanced, reduced, hash, scroll, seen, hidden }) {
   return enhanced && !reduced && (!hash || hash === '#home') && scroll < 2 && !seen && !hidden;
