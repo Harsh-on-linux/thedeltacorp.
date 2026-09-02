@@ -8,9 +8,10 @@ TheDeltaCorp is a three-person software studio building focused utilities. This 
 
 - Keep the reference's quiet full-page grid, with modest differences in spacing and proportions. The latest clarification replaces the stepped-frame interpretation. Use one stationary viewport in enhanced mode.
 - Four vertical and four horizontal SVG rules reshape between home, work, studio, and contact. Keep each axis ordered and align content to the resulting cells.
-- Use the supplied `assets/logo.png` beside the self-hosted Instrument Serif Italic wordmark. Preserve the source image; CSS may frame its existing whitespace. Do not restore the delta definition, kickers, invented metaphors, decorative artwork, or team symbols.
+- Use the geometric trace `assets/logo.svg` beside the self-hosted Instrument Serif Italic wordmark. Preserve the supplied `assets/logo.png` unchanged as its source. Keep the silhouette, seams, and central rotated rectangular aperture. Do not restore the delta definition, kickers, invented metaphors, decorative artwork, or team symbols.
 - Keep only functional navigation, factual studio copy, contact actions, and clearly numbered empty project placeholders. Add project names, claims, or links only when supplied and verified.
-- Keep the off-white background, dark typography, and generous whitespace. Every visible element needs a content or interaction purpose.
+- Keep the off-white background, dark typography, and generous whitespace. Use paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, rules `#d2d2cc`, and cobalt accent `#294ecc`. Every visible element needs a content or interaction purpose.
+- The optional first home visit opening draws the logo and central rectangle on black, then opens four clipped panels outward. Keep it brief, skippable, and absent for deep links, restored scroll, reduced motion, and natural-flow fallbacks.
 - Support narrow mobile screens and large desktop screens without horizontal overflow.
 
 ## Implementation and accessibility
@@ -19,6 +20,8 @@ TheDeltaCorp is a three-person software studio building focused utilities. This 
 - Default HTML must use natural document flow. Enhance only at widths of at least 320px and heights of at least 620px, with no reduced-motion preference.
 - Enhanced mode uses four absolute scenes in one sticky viewport and a `400svh` main scroll range. Native page scroll drives scene progress; do not intercept wheel or touch scrolling.
 - Fade outgoing content away completely, move the grid only while content is absent, then introduce the next scene after the rules settle. Scene content must not move vertically through the viewport or overlap during transitions.
+- The persistent logo is navigation chrome and an exception to the scene-content blank interval. Move it from the home wordmark to the top-left grid position during the first 35–65% grid transition; follow later grid geometry and retrace the path on reverse scroll. Preserve a 44px Home target.
+- The intro must not intercept native input. Dismiss it on skip, input, external focus, navigation, resize, motion-preference changes, or page hiding. Keep a failure deadline, clean up temporary listeners and panels, and remember eligible playback per tab session when session storage is available.
 - Mark inactive scenes `inert` and `aria-hidden`. A scene becomes interactive only when its opacity exceeds `.5`; handle focus before hiding a focused scene.
 - Map header anchors to scene positions, preserve hash deep links, and manage keyboard focus. Keep page content usable if JavaScript fails.
 - Use real links and buttons, visible keyboard focus, meaningful labels, and sensible heading order. Keep touch targets comfortable.
@@ -42,7 +45,7 @@ Check JavaScript syntax after edits:
 node --check js/main.js
 ```
 
-Run the same syntax check for other JavaScript files that changed, `node scripts/check-site.mjs`, and `node --test tests/*.test.mjs`. Scene tests must protect the blank transition interval and prevent overlapping visible content. Add tests for meaningful behavior; avoid tests that merely repeat markup.
+Run the same syntax check for other JavaScript files that changed, including `js/brand-math.js` and `js/intro.js`, `node scripts/check-site.mjs`, and `node --test tests/*.test.mjs`. Scene tests must protect the blank transition interval and prevent overlapping visible content. Logo tests must cover grid alignment, viewport bounds, and reverse travel. Intro tests must cover eligibility, cancellation, focus, session memory, and cleanup after failures. Add tests for meaningful behavior; avoid tests that merely repeat markup.
 
 ## Branches, commits, and pull requests
 

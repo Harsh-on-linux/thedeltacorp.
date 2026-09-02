@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 220" fill="currentColor">
+  <title>TheDeltaCorp</title>
+  <!-- Geometric trace of the supplied mark. The gaps preserve its seams and central aperture. -->
+  <path id="logo-top" d="M126 0 205.2 136.2 154 187.4 68.6 101.2Z"/>
+  <path id="logo-left" d="M67.8 102.6 160.1 196.2 136.8 220H0Z"/>
+  <path id="logo-right" d="M206 137.6 252 220H223.8L173.5 169.6Z"/>
+  <path id="logo-base" d="M181.7 179 222.2 220H138.7L162 196.7Z"/>
+</svg>

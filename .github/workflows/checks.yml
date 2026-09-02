@@ -20,6 +20,8 @@ jobs:
           node --check js/grid.js
           node --check js/grid-math.js
           node --check js/scene-math.js
+          node --check js/brand-math.js
+          node --check js/intro.js
       - name: Check page links and local assets
         run: node scripts/check-site.mjs
       - name: Test scroll geometry

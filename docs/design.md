@@ -6,7 +6,15 @@ The latest clarification keeps a full-page grid close in character to the suppli
 
 Use four scenes: home, work, studio, and contact. Four full-height vertical rules and four full-width horizontal rules move into each scene's layout. Keep axes ordered so rules never cross. Empty project slots mask internal rules and share the grid's thin borders.
 
-The home scene uses the supplied logo, a compact Instrument Serif Italic wordmark, and concise studio copy. Store the supplied PNG unchanged; frame its existing whitespace through CSS. Work contains clearly numbered empty project slots. Studio contains the three founders and their supplied roles. Contact contains the email action. Keep functional navigation available throughout. Omit definitions, kickers, invented project stories, decorative illustrations, and team symbols.
+The home scene uses a geometric SVG trace of the supplied logo, a compact Instrument Serif Italic wordmark, and concise studio copy. Store the supplied PNG unchanged as the source. The vector keeps the silhouette, seams, and central rotated rectangular aperture while removing the raster texture. Work contains clearly numbered empty project slots. Studio contains the three founders and their supplied roles. Contact contains the email action. Keep functional navigation available throughout. Omit definitions, kickers, invented project stories, decorative illustrations, and team symbols.
+
+Use paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, rules `#d2d2cc`, and cobalt `#294ecc` for accents and interaction states. Keep the off-white field and generous whitespace; the black background belongs to the opening.
+
+## Opening
+
+On the first eligible home visit per tab session, draw the white logo outline and internal seams on black, including the central rectangle with a blue tint. Four clipped panels then open outward to reveal the site. The sequence lasts about 2.75 seconds. It must not capture native scrolling or keyboard navigation.
+
+Keep a skip action available. Native input, focus entering site content, navigation, resizing, motion-preference changes, and page hiding dismiss the opening. A deadline removes it if animation completion fails. Deep links, restored scroll, reduced motion, and natural-flow layouts bypass it. If JavaScript fails, the opening stays hidden.
 
 ## Transitions
 
@@ -24,6 +32,8 @@ For each transition between adjacent scenes:
 
 Use smooth easing for the geometry. No two scenes should be visibly present at once. Inactive scenes are `inert` and `aria-hidden`; interaction transfers only when a scene's opacity exceeds `.5`. Preserve meaningful keyboard focus when a scene leaves.
 
+The logo is persistent navigation chrome and is exempt from the scene-content blank interval. During the first 35–65% grid movement, it moves from the home wordmark into the top-left grid position. It follows subsequent geometry, returns along the same path on reverse scroll, and keeps a 44px Home target. Scene text stays stationary and follows the visibility phases above.
+
 ## Navigation and fallbacks
 
 Header anchors map to scene indices. Support direct hash links, history navigation, and focus movement without exposing hidden controls.
@@ -32,4 +42,6 @@ Enhance only at widths of at least 320px and heights of at least 620px, with no 
 
 ## Verification
 
-Test scene separation, blank intervals, interpolation, and boundary progress in the pure math modules. Run syntax checks, site integrity checks, and the GitHub workflow. Browser-check the stationary viewport, reversed transitions, anchors, deep links, keyboard focus, responsive layouts, and fallbacks. Record only results actually observed.
+Test scene separation, blank intervals, interpolation, boundary progress, logo placement, and opening eligibility and cleanup. Run syntax checks, site integrity checks, and the GitHub workflow. Browser-check the opening, stationary viewport, reversed transitions, anchors, deep links, keyboard focus, responsive layouts, and fallbacks. Record only results actually observed.
+
+This refinement was implemented on December 4, 2026. Retrospective Git dates documented in the README do not represent the implementation date.
