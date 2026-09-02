@@ -1,6 +1,6 @@
 import { createIntroArt } from './intro-art.js';
 
-const SESSION_KEY = 'tdc-intro-seams-v2-seen';
+const SESSION_KEY = 'tdc-intro-inner-lines-v3-seen';
 
 export function shouldPlayIntro({ enhanced, reduced, hash, scroll, seen, hidden }) {
   return enhanced && !reduced && (!hash || hash === '#home') && scroll < 2 && !seen && !hidden;
@@ -38,7 +38,7 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
   }
 
   // A broken or unsupported animation cannot leave a curtain over the page.
-  timer = win.setTimeout(finish, 3600);
+  timer = win.setTimeout(finish, 3900);
   try {
     const art = createArt(template, doc, win.innerWidth, win.innerHeight);
     intro.insertBefore(art, skip);
