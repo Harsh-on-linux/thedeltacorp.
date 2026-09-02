@@ -6,10 +6,10 @@
   font-display: swap;
 }
 :root {
-  --paper: #f5f5f0;
-  --ink: #222b25;
-  --muted: #666c63;
-  --rule: #b8beb1;
+  --paper: #eeeeec;
+  --ink: #20201e;
+  --muted: #646460;
+  --rule: #d2d2cc;
   --sans: Arial, Helvetica, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
 }
@@ -36,7 +36,10 @@ main:focus, .scene:focus { outline: none; }
 .scene { position: relative; min-height: 80svh; padding: 6rem 7%; }
 .scene + .scene { border-top: 1px solid var(--rule); }
 .scene-home { min-height: 100svh; display: flex; justify-content: center; flex-direction: column; }
-.wordmark { font-family: var(--serif); font-style: italic; font-size: clamp(3.5rem, 12vw, 14rem); line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+.hero-brand { display: flex; align-items: center; gap: 1.125rem; }
+.brand-mark { display: block; position: relative; width: 62px; aspect-ratio: 251 / 219; flex: none; overflow: hidden; mix-blend-mode: darken; }
+.brand-mark img { position: absolute; width: 127.89%; height: auto; max-width: none; left: -13.55%; top: -47.03%; }
+.wordmark { font-family: var(--serif); font-style: italic; font-size: clamp(2.25rem, min(5vw, 8svh), 5rem); line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
 .home-description { font-size: 1rem; line-height: 1.5; margin-bottom: 3rem; }
 .scroll-link { font-size: .875rem; margin-top: 4rem; width: max-content; padding-block: .75rem; }
 h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.045em; }
@@ -44,9 +47,8 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
 .work-heading p { color: var(--muted); font-size: .875rem; }
 .project-grid { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr 1fr; min-height: 560px; }
 .project { padding: 2rem; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--rule); }
-.project-one { grid-row: span 2; background: #e9ede4; }
-.project-two { background: #eeeeea; }
-.project-three { background: #e5e9e1; }
+.project { background: var(--paper); }
+.project-one { grid-row: span 2; }
 .project h3 { font-size: clamp(1.5rem, 2.5vw, 3rem); letter-spacing: -.035em; }
 .project p { font-size: .8125rem; color: var(--muted); }
 .studio-heading p { margin-top: 1.75rem; font-size: 1rem; }
@@ -72,18 +74,18 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
   .scenes-ready .site-header { position: fixed; }
   .scenes-ready .scene-flow { height: 400svh; }
   .scenes-ready .scene-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
-  .scenes-ready .frame-grid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-  .frame-grid path { fill: none; stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .scenes-ready .scene { position: absolute; inset: 0; padding: 0; min-height: 0; border: 0; opacity: 0; visibility: hidden; }
+  .scenes-ready .frame-grid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .frame-grid line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .scenes-ready .scene { position: absolute; z-index: 1; inset: 0; padding: 0; min-height: 0; border: 0; opacity: 0; visibility: hidden; }
   .scenes-ready .scene.is-visible { visibility: visible; }
   .scenes-ready .scene-home { display: block; }
-  .scenes-ready .wordmark { position: absolute; left: 10%; top: 43%; font-size: clamp(4rem, 12.9vw, 15rem); }
-  .scenes-ready .home-description { position: absolute; left: 73%; top: 21%; width: 18%; margin: 0; font-size: clamp(.8125rem, 1.12vw, 1.125rem); }
-  .scenes-ready .scroll-link { position: absolute; left: 10%; top: 77%; margin: 0; }
+  .scenes-ready .hero-brand { position: absolute; left: 27%; top: 40%; }
+  .scenes-ready .home-description { position: absolute; left: calc(27% + 80px); top: 55%; width: calc(37% - 100px); margin: 0; font-size: .9375rem; }
+  .scenes-ready .scroll-link { position: absolute; left: 7%; top: 90%; margin: 0; }
   .scenes-ready .work-heading { position: absolute; left: 7%; right: 7%; top: 10%; margin: 0; }
   .scenes-ready .work-heading h2 { font-size: 2rem; }
   .scenes-ready .project-grid { position: absolute; top: 18%; bottom: 15%; left: 7%; right: 7%; min-height: 0; grid-template-columns: 46fr 40fr; }
-  .scenes-ready .project { border: 0; padding: 2rem; }
+  .scenes-ready .project { padding: 2rem; }
   .scenes-ready .studio-heading { position: absolute; left: 10%; top: 27%; width: 22%; }
   .scenes-ready .studio-heading h2 { font-size: clamp(2rem, 4vw, 4rem); }
   .scenes-ready .studio-copy { position: absolute; left: 39%; top: 27%; width: 49%; margin: 0; font-size: clamp(1.25rem, 2.2vw, 2.125rem); }
@@ -99,16 +101,18 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
   .site-header { padding: 1rem 7%; }
   .site-header nav { gap: 1.25rem; }
   .site-header a { font-size: .8125rem; }
-  .wordmark { font-size: 13vw; }
+  .hero-brand { gap: 12px; }
+  .brand-mark { width: 30px; }
+  .wordmark { font-size: 8.8vw; }
   .home-description { font-size: .9375rem; }
   .work-heading { align-items: flex-start; flex-direction: column; gap: 1rem; }
   .project-grid { grid-template-columns: 1fr; grid-template-rows: repeat(3, 200px); min-height: 0; }
   .project-one { grid-row: auto; }
   .project { padding: 1.5rem; }
   .team > div { flex-direction: column; gap: .25rem; }
-  .scenes-ready .wordmark { left: 10%; top: 45%; font-size: 12.6vw; }
-  .scenes-ready .home-description { left: 43%; top: 23%; width: 46%; font-size: .875rem; }
-  .scenes-ready .scroll-link { top: 78%; font-size: .8125rem; }
+  .scenes-ready .hero-brand { left: 20%; top: 40%; }
+  .scenes-ready .home-description { left: calc(20% + 42px); top: 57%; width: calc(63% - 42px); font-size: .875rem; }
+  .scenes-ready .scroll-link { top: 90%; font-size: .8125rem; }
   .scenes-ready .work-heading { top: 12%; }
   .scenes-ready .work-heading h2 { font-size: 1.75rem; }
   .scenes-ready .work-heading p { font-size: .8125rem; }

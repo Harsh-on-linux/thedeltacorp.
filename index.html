@@ -19,13 +19,12 @@
   <main id="main" class="scene-flow" tabindex="-1">
     <div class="scene-stage">
       <svg class="frame-grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-        <path id="frame-outline" d="M70 210 L400 210 L400 140 L930 140 L930 850 L70 850 L70 210"/>
-        <path id="frame-upper" d="M700 140 L700 360 L930 360"/>
-        <path id="frame-lower" d="M70 740 L380 740 L380 850"/>
+        <g class="grid-vertical"><line x1="240" x2="240" y1="0" y2="1000"/><line x1="640" x2="640" y1="0" y2="1000"/><line x1="810" x2="810" y1="0" y2="1000"/><line x1="940" x2="940" y1="0" y2="1000"/></g>
+        <g class="grid-horizontal"><line x1="0" x2="1000" y1="120" y2="120"/><line x1="0" x2="1000" y1="380" y2="380"/><line x1="0" x2="1000" y1="500" y2="500"/><line x1="0" x2="1000" y1="870" y2="870"/></g>
       </svg>
       <section class="scene scene-home" id="home" aria-labelledby="hero-title" tabindex="-1">
         <p class="home-description">Independent software studio.<br>Small tools for everyday software.</p>
-        <h1 id="hero-title" class="wordmark">theDeltaCorp.</h1>
+        <div class="hero-brand"><span class="brand-mark"><img src="assets/logo.png" alt="" width="321" height="380"></span><h1 id="hero-title" class="wordmark">theDeltaCorp.</h1></div>
         <a href="#work" class="scroll-link">Scroll to explore</a>
       </section>
       <section class="scene scene-work" id="work" aria-labelledby="work-title" tabindex="-1">

@@ -1,6 +1,6 @@
 import { clamp, smoothstep } from './grid-math.js';
 
-// A quiet interval separates the outgoing scene from the incoming scene.
+// Clear the current content, reshape the grid, then introduce the next scene.
 export function sceneState(position, count = 4) {
   if (!Number.isInteger(count) || count < 1) {
     throw new RangeError('Scene count must be a positive integer.');
@@ -17,13 +17,13 @@ export function sceneState(position, count = 4) {
     return { from, to, gridProgress: 1, active: from, opacities };
   }
 
-  opacities[from] = 1 - smoothstep((fraction - .15) / (.38 - .15));
-  opacities[to] = smoothstep((fraction - .62) / (.85 - .62));
+  opacities[from] = 1 - smoothstep((fraction - .15) / (.35 - .15));
+  opacities[to] = smoothstep((fraction - .65) / (.85 - .65));
 
   return {
     from,
     to,
-    gridProgress: smoothstep((fraction - .22) / (.78 - .22)),
+    gridProgress: smoothstep((fraction - .35) / (.65 - .35)),
     active: fraction < .5 ? from : to,
     opacities,
   };
