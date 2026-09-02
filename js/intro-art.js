@@ -9,13 +9,19 @@ export function createIntroArt(template, doc, width, height) {
   art.setAttribute('viewBox', `0 0 ${width} ${height}`);
   const defs = art.querySelector('defs');
   const lines = art.querySelector('#intro-logo-lines');
-  lines.setAttribute('transform', `translate(${geometry.logo.x} ${geometry.logo.y}) scale(${geometry.logo.scale})`);
   function element(name, attributes, parent) {
     const node = doc.createElementNS(namespace, name);
     Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
     parent.append(node);
     return node;
   }
+  geometry.seams.forEach(seam => {
+    element('path', {
+      class: 'intro-seam', pathLength: 1,
+      d: `M${seam.from.join(' ')} L${seam.to.join(' ')}`,
+    }, lines);
+  });
+  element('path', { class: 'intro-center', pathLength: 1, d: `M${geometry.opening.map(point => point.join(' ')).join(' L')}Z` }, lines);
   const openingPoints = pointsAttribute(geometry.opening);
   const gate = element('clipPath', { id: 'intro-reveal-clip', clipPathUnits: 'userSpaceOnUse' }, defs);
   element('polygon', {
