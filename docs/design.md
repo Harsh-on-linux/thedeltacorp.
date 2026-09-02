@@ -16,7 +16,7 @@ On the first eligible home visit per tab session, draw four white lines inward f
 
 Use 1.25 seconds for drawing and holding the inner lines, then 2 seconds for the opening. All shutters and the expanding aperture share `cubic-bezier(.45, 0, .55, 1)` for gradual acceleration and deceleration. Calculate viewport geometry before playback and animate with CSS. Keep the full sequence to about 3.25 seconds, without capturing native scrolling or keyboard navigation.
 
-Keep a skip action available. Native input, focus entering site content, navigation, resizing, motion-preference changes, and page hiding dismiss the opening. A 3.9-second deadline removes it if animation completion fails. Deep links, restored scroll, reduced motion, and natural-flow layouts bypass it. If JavaScript fails, the opening stays hidden. Version playback memory so visitors who saw a replaced opening can see its correction once.
+Do not display a Skip intro button. Native input, including Escape, Tab, scrolling, or a pointer action, still dismisses the opening. Focus entering site content, navigation, resizing, motion-preference changes, and page hiding also dismiss it. A 3.9-second deadline removes it if animation completion fails. Deep links, restored scroll, reduced motion, and natural-flow layouts bypass it. If JavaScript fails, the opening stays hidden. Version playback memory so visitors who saw a replaced opening can see its correction once.
 
 ## Transitions
 
