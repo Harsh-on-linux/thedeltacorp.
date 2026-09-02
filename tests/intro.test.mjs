@@ -123,6 +123,7 @@ test('the artwork factory receives the current viewport and its instance is remo
 test('playback history for the replaced opening does not suppress the corrected version', () => {
   const env = environment();
   env.storage.set('tdc-intro-seen', '1');
+  env.storage.set('tdc-intro-seams-v2-seen', '1');
   env.start();
   assert.equal(env.intro.hidden, false);
   assert.equal(env.artworks.length, 1);
