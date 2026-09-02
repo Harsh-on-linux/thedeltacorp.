@@ -1,12 +1,12 @@
 # Stationary scenes
 
-The clarified brief calls for the page to change shape while the visitor stays in one place. The earlier reference-like grid, scrolling sections, explanatory delta branding, and decorative assets do not serve that brief.
+The latest clarification keeps a full-page grid close in character to the supplied reference, with modestly different proportions. The visitor stays in one place while the content disappears and the grid reshapes. The stepped-frame interpretation is superseded.
 
 ## Composition
 
-Use four scenes: home, work, studio, and contact. Three finite SVG paths form a stepped outer frame and internal dividers. Their endpoints reshape to fit each scene's actual content; they are not a full-page background grid.
+Use four scenes: home, work, studio, and contact. Four full-height vertical rules and four full-width horizontal rules move into each scene's layout. Keep axes ordered so rules never cross. Empty project slots mask internal rules and share the grid's thin borders.
 
-The home scene contains an Instrument Serif Italic wordmark and concise studio copy. Work contains clearly numbered empty project slots. Studio contains the three founders and their supplied roles. Contact contains the email action. Keep functional navigation available throughout. Omit logos, definitions, kickers, invented project stories, decorative illustrations, and team symbols.
+The home scene uses the supplied logo, a compact Instrument Serif Italic wordmark, and concise studio copy. Store the supplied PNG unchanged; frame its existing whitespace through CSS. Work contains clearly numbered empty project slots. Studio contains the three founders and their supplied roles. Contact contains the email action. Keep functional navigation available throughout. Omit definitions, kickers, invented project stories, decorative illustrations, and team symbols.
 
 ## Transitions
 
@@ -17,9 +17,9 @@ For each transition between adjacent scenes:
 | Progress | Content | Frame |
 | --- | --- | --- |
 | 0–15% | Current scene holds | Current geometry |
-| 15–38% | Current scene fades out | Reshaping starts at 22% |
-| 38–62% | Both scenes are absent | Geometry continues reshaping |
-| 62–85% | Next scene fades in | Reshaping finishes at 78% |
+| 15–35% | Current scene fades out | Current geometry |
+| 35–65% | Both scenes are absent | Grid reshapes completely |
+| 65–85% | Next scene fades in | Next geometry |
 | 85–100% | Next scene holds | Next geometry |
 
 Use smooth easing for the geometry. No two scenes should be visibly present at once. Inactive scenes are `inert` and `aria-hidden`; interaction transfers only when a scene's opacity exceeds `.5`. Preserve meaningful keyboard focus when a scene leaves.
