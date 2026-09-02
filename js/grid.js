@@ -1,5 +1,6 @@
 import { clamp, interpolateGrid, lerp } from './grid-math.js';
 import { sceneState } from './scene-math.js';
+import { brandPlacement } from './brand-math.js';
 
 // Full-page rules retain the reference's quiet grid, with our own proportions.
 export const desktopGrids = [
@@ -21,6 +22,10 @@ export function initGrid() {
   const scenes = [...document.querySelectorAll('.scene')];
   const vertical = [...document.querySelectorAll('.grid-vertical line')];
   const horizontal = [...document.querySelectorAll('.grid-horizontal line')];
+  const brand = document.querySelector('.brand-mark');
+  const traveler = document.querySelector('.grid-brand');
+  const home = document.querySelector('.home-link');
+  const rootStyle = document.documentElement.style;
   if (!flow || !stage || !scenes.length || vertical.length !== 4 || horizontal.length !== 4) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const suitable = matchMedia('(min-width: 320px) and (min-height: 620px)');
@@ -36,6 +41,9 @@ export function initGrid() {
   let lastTime = 0;
   let focusTarget = null;
   let accessibleScene = -1;
+  let brandOrigin;
+  let homeOrigin;
+  let stageSize;
 
   function setAccess(index) {
     if (accessibleScene === index) return;
@@ -63,6 +71,18 @@ export function initGrid() {
       line.setAttribute('y1', grid.y[i]);
       line.setAttribute('y2', grid.y[i]);
     });
+    if (brandOrigin) {
+      const placement = brandPlacement({
+        grid, ...stageSize, origin: brandOrigin,
+        progress: state.from === 0 ? state.gridProgress : 1, compact: portrait.matches,
+      });
+      rootStyle.setProperty('--brand-x', `${placement.x}px`);
+      rootStyle.setProperty('--brand-y', `${placement.y}px`);
+      rootStyle.setProperty('--brand-size', `${placement.size}px`);
+      rootStyle.setProperty('--home-label-opacity', 1 - placement.progress);
+      rootStyle.setProperty('--home-x', `${(placement.dockX - homeOrigin.x) * placement.progress}px`);
+      rootStyle.setProperty('--home-y', `${(placement.dockY - homeOrigin.y) * placement.progress}px`);
+    }
     scenes.forEach((scene, i) => {
       const opacity = state.opacities[i];
       scene.style.opacity = opacity;
@@ -107,10 +127,21 @@ export function initGrid() {
     if (enabled) {
       start = flow.getBoundingClientRect().top + scrollY;
       step = (flow.offsetHeight - stage.offsetHeight) / (scenes.length - 1);
+      if (brand && traveler && home) {
+        rootStyle.setProperty('--home-x', '0px');
+        rootStyle.setProperty('--home-y', '0px');
+        const markRect = brand.getBoundingClientRect();
+        const homeRect = home.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        brandOrigin = { x: markRect.left, y: markRect.top - stageRect.top, size: markRect.width };
+        homeOrigin = { x: homeRect.left + homeRect.width / 2, y: homeRect.top + homeRect.height / 2 };
+        stageSize = { width: stageRect.width, height: stageRect.height };
+      }
       if (measured) scrollTo({ top: start + (previous ? ratio : nearest) * step, behavior: 'instant' });
       position = clamp((scrollY - start) / step, 0, scenes.length - 1);
       draw();
     } else {
+      brandOrigin = null;
       cancelAnimationFrame(frame);
       frame = 0;
       scenes.forEach(scene => {
@@ -150,6 +181,7 @@ export function initGrid() {
   reduced.addEventListener('change', measure);
   suitable.addEventListener('change', measure);
   portrait.addEventListener('change', measure);
+  document.fonts?.ready.then(measure);
   document.addEventListener('visibilitychange', () => {
     lastTime = 0;
     if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }

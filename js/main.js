@@ -1,6 +1,8 @@
 import { initGrid } from './grid.js';
+import { initIntro } from './intro.js';
 
 initGrid();
+initIntro();
 
 const copyButton = document.querySelector('.copy-email');
 const copyStatus = document.querySelector('#copy-status');

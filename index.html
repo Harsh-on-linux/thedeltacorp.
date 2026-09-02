@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TheDeltaCorp — Independent software studio</title>
   <meta name="description" content="TheDeltaCorp is an independent, three-person software studio building focused utilities.">
-  <meta name="theme-color" content="#f5f5f0">
+  <meta name="theme-color" content="#f2f2ee">
   <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
@@ -13,7 +13,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a href="#home" class="home-link">Home</a>
+    <a href="#home" class="home-link" aria-label="Home"><span class="home-label">Home</span></a>
     <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
   </header>
   <main id="main" class="scene-flow" tabindex="-1">
@@ -24,7 +24,7 @@
       </svg>
       <section class="scene scene-home" id="home" aria-labelledby="hero-title" tabindex="-1">
         <p class="home-description">Independent software studio.<br>Small tools for everyday software.</p>
-        <div class="hero-brand"><span class="brand-mark"><img src="assets/logo.png" alt="" width="321" height="380"></span><h1 id="hero-title" class="wordmark">theDeltaCorp.</h1></div>
+        <div class="hero-brand"><span class="brand-mark"><img src="assets/logo.svg" alt="" width="252" height="220"></span><h1 id="hero-title" class="wordmark">theDeltaCorp.</h1></div>
         <a href="#work" class="scroll-link">Scroll to explore</a>
       </section>
       <section class="scene scene-work" id="work" aria-labelledby="work-title" tabindex="-1">
@@ -48,5 +48,18 @@
       </section>
     </div>
   </main>
+  <div class="grid-brand" aria-hidden="true"><img src="assets/logo.svg" alt="" width="252" height="220"></div>
+  <div class="intro" hidden>
+    <template id="intro-door-template">
+      <div class="intro-door">
+        <svg class="intro-emblem" viewBox="-2 -2 256 224" fill="none" aria-hidden="true">
+          <path class="intro-outline" pathLength="1" d="M126 0 252 220H0Z"/>
+          <path class="intro-seam" pathLength="1" d="M68.2 101.9 161.2 196.5M205.6 136.9 154 188M161.5 197 137.8 220M173 170 223 220"/>
+          <path class="intro-center" pathLength="1" d="M154 188 172.7 169.3 181.2 178 162.2 197Z"/>
+        </svg>
+      </div>
+    </template>
+    <button class="skip-intro" type="button">Skip intro</button>
+  </div>
 </body>
 </html>
