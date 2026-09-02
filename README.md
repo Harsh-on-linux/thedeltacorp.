@@ -22,6 +22,8 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `js/scene-math.js` defines scene visibility and geometry transition progress.
 - `js/brand-math.js` places the persistent logo between its hero and grid positions.
 - `js/intro.js` manages the optional opening, cancellation, session memory, and cleanup.
+- `js/intro-math.js` derives the opening geometry from the logo's aperture and four seams.
+- `js/intro-art.js` builds the SVG curtain and its attached logo pieces.
 - `AGENTS.md` describes design, accessibility, verification, and Git workflow expectations.
 - `assets/fonts/` contains the self-hosted Instrument Serif Italic wordmark font and its license.
 - `assets/logo.png` is the supplied source logo, stored unchanged.
@@ -31,6 +33,7 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `tests/grid-layouts.test.mjs` checks the actual desktop/mobile presets for ordered, bounded rules throughout transitions.
 - `tests/brand-math.test.mjs` checks the moving logo, grid alignment, viewport bounds, and reversed travel.
 - `tests/intro.test.mjs` checks opening eligibility, cancellation, focus, session memory, and failure cleanup.
+- `tests/intro-geometry.test.mjs` checks shutter partitions, outward movement, and complete viewport coverage.
 - `scripts/check-site.mjs` verifies page anchors, local assets, and module references.
 - `docs/design.md` records the clarified design plan and transition phases.
 
@@ -51,6 +54,8 @@ node --check js/grid-math.js
 node --check js/scene-math.js
 node --check js/brand-math.js
 node --check js/intro.js
+node --check js/intro-math.js
+node --check js/intro-art.js
 node scripts/check-site.mjs
 node --test tests/*.test.mjs
 ```
@@ -61,11 +66,15 @@ Enhanced mode requires a viewport at least 320px wide and 620px high, with no re
 
 JavaScript-free, reduced-motion, narrow, and short viewports use normal document flow. Rendering should stop when geometry settles and pause in background tabs.
 
-The palette uses paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, grid rules `#d2d2cc`, and a cobalt accent `#294ecc`. The opening draws the logo and its central rectangle on black, then four clipped panels open outward to reveal the page in about 2.75 seconds. It plays on the first eligible home visit per tab session. A skip button, native input, navigation, resizing, a motion-preference change, or hiding the page dismisses it immediately. Deep links, restored scroll positions, and natural-flow fallbacks bypass it. A failsafe uncovers the page if animation completion fails.
+The palette uses paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, grid rules `#d2d2cc`, and a cobalt accent `#294ecc`. The opening draws the logo and its central rectangle on black. Four shutters then separate along the actual logo seams, carrying their outlined logo pieces with them. The reveal grows from the rectangle until the whole page is clear. Drawing and holding take 1.25 seconds, followed by a smooth, shared 1.7-second opening. Geometry is calculated once for the viewport; CSS animates the sequence.
+
+It plays on the first eligible home visit per tab session. Playback memory is versioned so a visitor who saw the earlier opening can see the corrected version once. A skip button, native input, navigation, resizing, a motion-preference change, or hiding the page dismisses it immediately. Deep links, restored scroll positions, and natural-flow fallbacks bypass it. A 3.6-second failsafe uncovers the page if animation completion fails.
 
 During the first grid transition, the logo moves from the wordmark to a compact Home target at the top left. It follows the grid in later scenes and retraces its path when scrolling home. This persistent navigation mark is the exception to the scene-content blank interval; scene text still clears completely before grid motion. Its Home target remains at least 44px.
 
-All 30 tests, JavaScript syntax checks, and site-integrity checks pass for this refinement. Browser checks at 1280×720, 1440×900, and 320×620 confirmed no horizontal overflow, logo docking and return, visible keyboard focus, and a blank scene-content interval with the stage pinned at position zero. Navigation, browser history, Studio deep links that bypass the intro, and copy-email feedback were exercised without console warnings or errors. At 320×560 the page used natural document flow. The logo drawing and four-panel geometry were also inspected in paused local previews. Reduced-motion and JavaScript-free behavior were reviewed in source, not separately browser-emulated. The local browser preview used loopback port 4174 because port 4173 was unavailable in this session.
+All 37 tests, JavaScript syntax checks, and site-integrity checks pass for this refinement. Geometry tests protect the actual seam partitions, outward shutter travel, and complete viewport coverage. Paused browser checks at 1280×720 and 320×620 confirmed that early and middle reveal states begin at the logo's rectangle and that the curtain clears completely at 2.95 seconds. Real-time playback and reload confirmed completion and cleanup, with no horizontal overflow or console warnings/errors observed.
+
+The preceding scene verification at 1280×720, 1440×900, and 320×620 covered logo docking and return, visible keyboard focus, a blank scene-content interval with the stage pinned at zero, navigation/history, deep links, and copy-email feedback. At 320×560 the page used natural document flow. Reduced-motion and JavaScript-free behavior were reviewed in source, not separately browser-emulated. Local browser previews used loopback port 4174 because port 4173 was unavailable in this session.
 
 See `AGENTS.md` before making changes. Use focused branches and meaningful commits, and record validation in the corresponding pull request.
 

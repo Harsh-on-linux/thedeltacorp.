@@ -18,30 +18,34 @@ class Events {
   get listenerCount() { return [...this.listeners.values()].reduce((sum, set) => sum + set.size, 0); }
 }
 
-function environment({ storageFailure = false, cloneFailure = false, ...overrides } = {}) {
+function environment({ storageFailure = false, artFailure = false, ...overrides } = {}) {
   const doc = new Events();
   const win = new Events();
   const reduced = new Events();
   const intro = new Events();
   const skip = new Events();
-  const doors = [];
+  const artworks = [];
+  const artCalls = [];
   const timers = new Map();
   const storage = new Map();
   let nextTimer = 0;
   let homeFocusCount = 0;
   const home = { focus(options) { homeFocusCount++; doc.activeElement = home; home.focusOptions = options; } };
   intro.hidden = true;
-  intro.contains = element => element === intro || element === skip || doors.includes(element);
-  intro.insertBefore = door => doors.push(door);
-  intro.querySelectorAll = () => [...doors];
+  intro.contains = element => element === intro || element === skip || artworks.includes(element);
+  intro.insertBefore = art => artworks.push(art);
+  intro.querySelectorAll = selector => selector === '.intro-art' ? [...artworks] : [];
   const template = { content: { firstElementChild: { cloneNode() {
-    if (cloneFailure && doors.length === 1) throw new Error('Interrupted setup');
-    const door = {
-      classList: { add() {} },
-      remove() { const index = doors.indexOf(door); if (index >= 0) doors.splice(index, 1); },
+    const art = {
+      remove() { const index = artworks.indexOf(art); if (index >= 0) artworks.splice(index, 1); },
     };
-    return door;
+    return art;
   } } } };
+  function createArt(source, owner, width, height) {
+    artCalls.push({ source, owner, width, height });
+    if (artFailure) throw new Error('Unable to construct opening');
+    return source.content.firstElementChild.cloneNode(true);
+  }
   doc.documentElement = { classList: { contains: () => overrides.enhanced ?? true } };
   doc.hidden = overrides.hidden ?? false;
   doc.activeElement = {};
@@ -50,6 +54,8 @@ function environment({ storageFailure = false, cloneFailure = false, ...override
   win.matchMedia = () => reduced;
   win.location = { hash: overrides.hash ?? '' };
   win.scrollY = overrides.scroll ?? 0;
+  win.innerWidth = overrides.width ?? 1280;
+  win.innerHeight = overrides.height ?? 720;
   win.sessionStorage = {
     getItem(key) { if (storageFailure) throw new Error('Storage unavailable'); return storage.get(key); },
     setItem(key, value) { if (storageFailure) throw new Error('Storage unavailable'); storage.set(key, value); },
@@ -57,13 +63,13 @@ function environment({ storageFailure = false, cloneFailure = false, ...override
   win.setTimeout = (callback, delay) => { timers.set(++nextTimer, { callback, delay }); return nextTimer; };
   win.clearTimeout = id => timers.delete(id);
   return {
-    doc, win, reduced, intro, skip, home, doors, timers, storage,
+    doc, win, reduced, intro, skip, home, artworks, artCalls, template, timers, storage,
     get homeFocusCount() { return homeFocusCount; },
-    start() { initIntro({ doc, win }); },
+    start() { initIntro({ doc, win, createArt }); },
     expire() { for (const { callback } of [...timers.values()]) callback(); },
     assertClean() {
       assert.equal(intro.hidden, true, 'The page is uncovered');
-      assert.equal(doors.length, 0, 'Temporary panels are removed');
+      assert.equal(artworks.length, 0, 'Temporary opening artwork is removed');
       assert.equal(timers.size, 0, 'The failsafe timer is cleared');
       for (const target of [intro, skip, win, doc, reduced]) assert.equal(target.listenerCount, 0, 'All temporary listeners are removed');
     },
@@ -86,20 +92,41 @@ test('ineligible loads do not cover the page or install temporary work', () => {
     env.start();
     env.assertClean();
     assert.equal(env.storage.size, 0);
+    assert.equal(env.artCalls.length, 0, 'Ineligible loads do not construct the opening');
   }
 });
 
-test('a finished opening removes panels and prevents a second intro in the session', () => {
+test('a finished opening removes its artwork and prevents a second intro in the session', () => {
   const env = environment();
   env.start();
   assert.equal(env.intro.hidden, false);
-  assert.ok(env.doors.length > 0);
+  assert.equal(env.artworks.length, 1);
   assert.equal(env.timers.size, 1);
-  env.intro.emit('animationend', { animationName: 'draw-logo' });
+  env.intro.emit('animationend', { animationName: 'draw-mark' });
   assert.equal(env.intro.hidden, false, 'Drawing completion must not reveal the page prematurely');
-  env.intro.emit('animationend', { animationName: 'open-door' });
+  env.intro.emit('animationend', { animationName: 'open-shutter' });
   env.assertClean();
   env.start();
+  env.assertClean();
+  assert.equal(env.artCalls.length, 1, 'A replay does not reconstruct the opening');
+});
+
+test('the artwork factory receives the current viewport and its instance is removed on cancellation', () => {
+  const env = environment({ width: 320, height: 620 });
+  env.start();
+  assert.deepEqual(env.artCalls, [{ source: env.template, owner: env.doc, width: 320, height: 620 }]);
+  assert.equal(env.artworks.length, 1);
+  env.win.emit('resize');
+  env.assertClean();
+});
+
+test('playback history for the replaced opening does not suppress the corrected version', () => {
+  const env = environment();
+  env.storage.set('tdc-intro-seen', '1');
+  env.start();
+  assert.equal(env.intro.hidden, false);
+  assert.equal(env.artworks.length, 1);
+  env.win.emit('keydown', { key: 'Escape' });
   env.assertClean();
 });
 
@@ -149,10 +176,12 @@ test('a missing animation completion still uncovers the site within the failsafe
   env.assertClean();
 });
 
-test('a partial setup failure removes already created panels and the timer', () => {
-  const env = environment({ cloneFailure: true });
+test('an artwork construction failure leaves the page uncovered without listeners or timers', () => {
+  const env = environment({ artFailure: true });
   assert.doesNotThrow(() => env.start());
   env.assertClean();
+  assert.equal(env.artCalls.length, 1);
+  assert.equal(env.storage.size, 0, 'Failed construction is not recorded as playback');
 });
 
 test('unavailable session storage does not prevent the opening or its cleanup', () => {

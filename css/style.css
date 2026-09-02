@@ -144,28 +144,28 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
   .scenes-ready .github-link { top: 78%; left: 65%; }
   .scenes-ready .copyright { font-size: .6875rem; }
 }
-/* Four clipped panels share one emblem, then carry its pieces outwards. */
+/* Shutters and the reveal aperture share the logo's own seams. */
 .intro[hidden] { display: none; }
-.intro { position: fixed; z-index: 30; inset: 0; overflow: clip; background: var(--black); animation: clear-backdrop 1.7s step-end forwards; }
-.intro-door { position: absolute; inset: -1px; background: var(--black); pointer-events: none; }
-.intro-door-top { clip-path: polygon(0 0, 100% 0, 50% 50%); }
-.intro-door-right { clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
-.intro-door-bottom { clip-path: polygon(100% 100%, 0 100%, 50% 50%); }
-.intro-door-left { clip-path: polygon(0 100%, 0 0, 50% 50%); }
-.intro-emblem { position: absolute; left: 50%; top: 50%; width: clamp(112px, 16vw, 180px); height: auto; transform: translate(-50%, -50%); stroke: var(--paper); stroke-width: 1.4; stroke-linejoin: round; }
-.intro-emblem path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-mark .75s cubic-bezier(.4, 0, .2, 1) forwards; }
-.intro-emblem .intro-seam { animation-delay: .3s; }
-.intro-emblem .intro-center { animation-delay: .75s; stroke: #8da6ff; }
-.intro-door { animation: open-door 1.05s cubic-bezier(.76, 0, .24, 1) 1.7s both; }
-.intro-door-top { --door-x: 0; --door-y: -51%; }
-.intro-door-right { --door-x: 51%; --door-y: 0; }
-.intro-door-bottom { --door-x: 0; --door-y: 51%; }
-.intro-door-left { --door-x: -51%; --door-y: 0; }
+.intro { position: fixed; z-index: 30; inset: 0; overflow: clip; --opening-duration: 1.7s; --opening-delay: 1.25s; --opening-ease: cubic-bezier(.65, 0, .35, 1); }
+.intro-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.intro-curtain { fill: var(--black); }
+#intro-logo-lines { stroke: var(--paper); stroke-width: 1.4; stroke-linejoin: round; }
+#intro-logo-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-mark .75s cubic-bezier(.4, 0, .2, 1) forwards; }
+#intro-logo-lines .intro-seam { animation-duration: .6s; }
+#intro-logo-lines .intro-seam-one { animation-delay: .2s; }
+#intro-logo-lines .intro-seam-two { animation-delay: .3s; }
+#intro-logo-lines .intro-seam-three { animation-delay: .4s; }
+#intro-logo-lines .intro-seam-four { animation-delay: .5s; }
+#intro-logo-lines .intro-center { animation-duration: .55s; animation-delay: .55s; stroke: #8da6ff; }
+.intro-shutter { animation: open-shutter var(--opening-duration) var(--opening-ease) var(--opening-delay) both; }
+.intro-gate { transform-box: view-box; animation: open-aperture var(--opening-duration) var(--opening-ease) var(--opening-delay) both; }
+.intro-plug { animation: open-center .18s ease-in var(--opening-delay) both; }
 .skip-intro { position: absolute; right: 7%; bottom: 1.5rem; min-height: 44px; padding: .5rem 1rem; color: var(--paper); background: var(--black); border: 1px solid #646460; cursor: pointer; font-size: .875rem; }
 .skip-intro:focus-visible { outline-color: #8da6ff; }
 @keyframes draw-mark { to { stroke-dashoffset: 0; } }
-@keyframes clear-backdrop { to { background: transparent; } }
-@keyframes open-door { to { transform: translate(var(--door-x), var(--door-y)); } }
+@keyframes open-shutter { from { transform: translate(0, 0); } to { transform: translate(var(--door-x), var(--door-y)); } }
+@keyframes open-aperture { from { transform: scale(1); } to { transform: scale(var(--reveal-scale)); } }
+@keyframes open-center { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .intro { display: none; }

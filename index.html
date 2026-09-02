@@ -52,13 +52,16 @@
   <div class="grid-brand" aria-hidden="true"><img src="assets/logo.svg" alt="" width="252" height="220"></div>
   <div class="intro" hidden>
     <template id="intro-door-template">
-      <div class="intro-door">
-        <svg class="intro-emblem" viewBox="-2 -2 256 224" fill="none" aria-hidden="true">
+      <svg class="intro-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs><g id="intro-logo-lines" fill="none">
           <path class="intro-outline" pathLength="1" d="M126 0 252 220H0Z"/>
-          <path class="intro-seam" pathLength="1" d="M68.2 101.9 161.2 196.5M205.6 136.9 154 188M161.5 197 137.8 220M173 170 223 220"/>
+          <path class="intro-seam intro-seam-one" pathLength="1" d="M68.2 101.9 154 188"/>
+          <path class="intro-seam intro-seam-two" pathLength="1" d="M205.6 136.9 172.7 169.3"/>
+          <path class="intro-seam intro-seam-three" pathLength="1" d="M223 220 181.2 178"/>
+          <path class="intro-seam intro-seam-four" pathLength="1" d="M137.8 220 162.2 197"/>
           <path class="intro-center" pathLength="1" d="M154 188 172.7 169.3 181.2 178 162.2 197Z"/>
-        </svg>
-      </div>
+        </g></defs>
+      </svg>
     </template>
     <button class="skip-intro" type="button">Skip intro</button>
   </div>

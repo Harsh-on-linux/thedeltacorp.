@@ -1,10 +1,12 @@
-const SESSION_KEY = 'tdc-intro-seen';
+import { createIntroArt } from './intro-art.js';
+
+const SESSION_KEY = 'tdc-intro-seams-v2-seen';
 
 export function shouldPlayIntro({ enhanced, reduced, hash, scroll, seen, hidden }) {
   return enhanced && !reduced && (!hash || hash === '#home') && scroll < 2 && !seen && !hidden;
 }
 
-export function initIntro({ doc = document, win = window } = {}) {
+export function initIntro({ doc = document, win = window, createArt = createIntroArt } = {}) {
   const intro = doc.querySelector('.intro');
   const template = doc.querySelector('#intro-door-template');
   const skip = doc.querySelector('.skip-intro');
@@ -32,19 +34,16 @@ export function initIntro({ doc = document, win = window } = {}) {
     if (hadFocus) doc.querySelector('.home-link')?.focus({ preventScroll: true });
     intro.hidden = true;
     removers.forEach(remove => remove());
-    intro.querySelectorAll('.intro-door').forEach(door => door.remove());
+    intro.querySelectorAll('.intro-art').forEach(art => art.remove());
   }
 
   // A broken or unsupported animation cannot leave a curtain over the page.
-  timer = win.setTimeout(finish, 3200);
+  timer = win.setTimeout(finish, 3600);
   try {
-    for (const direction of ['top', 'right', 'bottom', 'left']) {
-      const door = template.content.firstElementChild.cloneNode(true);
-      door.classList.add(`intro-door-${direction}`);
-      intro.insertBefore(door, skip);
-    }
+    const art = createArt(template, doc, win.innerWidth, win.innerHeight);
+    intro.insertBefore(art, skip);
     on(intro, 'animationend', event => {
-      if (event.animationName === 'open-door') finish();
+      if (event.animationName === 'open-shutter') finish();
     });
     on(skip, 'click', finish);
     // Finish before Tab/focus or a native scrolling gesture reaches the site.
