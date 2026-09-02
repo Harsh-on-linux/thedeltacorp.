@@ -12,9 +12,11 @@ Use paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, rules `#d2d2cc`, and c
 
 ## Opening
 
-On the first eligible home visit per tab session, draw the white logo outline and internal seams on black, including the central rectangle with a blue tint. Four clipped panels then open outward to reveal the site. The sequence lasts about 2.75 seconds. It must not capture native scrolling or keyboard navigation.
+On the first eligible home visit per tab session, draw the white logo outline and its four internal seams on black, including the central rectangle with a blue tint. Each seam continues from its actual aperture corner into a shutter boundary. Four shutters move outward along the aperture's edge normals, carrying the corresponding clipped logo pieces with them. An expanding rectangle limits the reveal to the logo's aperture before it reaches the rest of the screen. The viewport-centered wedge interpretation is superseded.
 
-Keep a skip action available. Native input, focus entering site content, navigation, resizing, motion-preference changes, and page hiding dismiss the opening. A deadline removes it if animation completion fails. Deep links, restored scroll, reduced motion, and natural-flow layouts bypass it. If JavaScript fails, the opening stays hidden.
+Use 1.25 seconds for drawing and holding the assembled mark, then 1.7 seconds for the opening. All shutters and the expanding aperture share one smooth cubic-bezier timing curve. Calculate viewport geometry before playback and animate with CSS. Keep the full sequence to about 2.95 seconds, without capturing native scrolling or keyboard navigation.
+
+Keep a skip action available. Native input, focus entering site content, navigation, resizing, motion-preference changes, and page hiding dismiss the opening. A 3.6-second deadline removes it if animation completion fails. Deep links, restored scroll, reduced motion, and natural-flow layouts bypass it. If JavaScript fails, the opening stays hidden. Version playback memory so visitors who saw a replaced opening can see its correction once.
 
 ## Transitions
 
@@ -42,6 +44,6 @@ Enhance only at widths of at least 320px and heights of at least 620px, with no 
 
 ## Verification
 
-Test scene separation, blank intervals, interpolation, boundary progress, logo placement, and opening eligibility and cleanup. Run syntax checks, site integrity checks, and the GitHub workflow. Browser-check the opening, stationary viewport, reversed transitions, anchors, deep links, keyboard focus, responsive layouts, and fallbacks. Record only results actually observed.
+Test scene separation, blank intervals, interpolation, boundary progress, logo placement, and opening eligibility and cleanup. Opening geometry tests must protect the logo seam partitions, outward normal travel, and complete viewport coverage. Run syntax checks, site integrity checks, and the GitHub workflow. Browser-check early, middle, and final opening states, the stationary viewport, reversed transitions, anchors, deep links, keyboard focus, responsive layouts, and fallbacks. Record only results actually observed.
 
 This refinement was implemented on December 4, 2026. Retrospective Git dates documented in the README do not represent the implementation date.
