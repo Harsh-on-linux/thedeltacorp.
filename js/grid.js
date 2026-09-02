@@ -1,35 +1,27 @@
-import { clamp, lerp } from './grid-math.js';
-import { interpolatePoints, sceneState } from './scene-math.js';
+import { clamp, interpolateGrid, lerp } from './grid-math.js';
+import { sceneState } from './scene-math.js';
 
-// Every scene reuses the same contour and two dividers, with matching vertices.
-const desktopFrames = [
-  [[70,210,400,210,400,140,930,140,930,850,70,850,70,210], [700,140,700,360,930,360], [70,740,380,740,380,850]],
-  [[70,180,530,180,530,180,930,180,930,850,70,850,70,180], [530,180,530,515,930,515], [70,850,530,850,530,515]],
-  [[70,200,350,200,350,200,930,200,930,850,70,850,70,200], [350,200,350,850,350,850], [350,530,650,530,930,530]],
-  [[70,260,620,260,620,140,930,140,930,850,70,850,70,260], [620,140,620,420,930,420], [70,750,620,750,620,850]],
+// Full-page rules retain the reference's quiet grid, with our own proportions.
+export const desktopGrids = [
+  { x: [240, 640, 810, 940], y: [120, 380, 500, 870] },
+  { x: [70, 530, 730, 930], y: [160, 180, 515, 850] },
+  { x: [70, 350, 890, 970], y: [120, 200, 530, 850] },
+  { x: [70, 620, 760, 940], y: [120, 260, 710, 850] },
 ];
-const mobileFrames = [
-  [[70,190,350,190,350,160,930,160,930,870,70,870,70,190], [350,160,350,400,930,400], [70,740,520,740,520,870]],
-  [[70,240,500,240,500,240,930,240,930,860,70,860,70,240], [70,446.667,500,446.667,930,446.667], [70,653.333,500,653.333,930,653.333]],
-  [[70,160,450,160,450,160,930,160,930,870,70,870,70,160], [70,360,500,360,930,360], [70,560,500,560,930,560]],
-  [[70,320,550,320,550,160,930,160,930,870,70,870,70,320], [550,160,550,320,930,320], [70,740,550,740,550,870]],
+export const mobileGrids = [
+  { x: [70, 170, 830, 930], y: [120, 360, 520, 870] },
+  { x: [70, 170, 830, 930], y: [240, 446.667, 653.333, 860] },
+  { x: [70, 100, 900, 930], y: [160, 360, 560, 870] },
+  { x: [70, 830, 900, 930], y: [120, 320, 740, 870] },
 ];
-
-function pathData(points) {
-  if (points.length === 6) {
-    const [x1, y1, x2, y2, x3, y3] = points.map(value => value.toFixed(3));
-    return `M${x1} ${y1} H${x2} V${y2} H${x3} V${y3}`;
-  }
-  return points.reduce((path, value, index) => index % 2 ? path :
-    `${path}${index ? ' L' : 'M'}${value.toFixed(3)} ${points[index + 1].toFixed(3)}`, '');
-}
 
 export function initGrid() {
   const flow = document.querySelector('.scene-flow');
   const stage = document.querySelector('.scene-stage');
   const scenes = [...document.querySelectorAll('.scene')];
-  const paths = ['frame-outline', 'frame-upper', 'frame-lower'].map(id => document.getElementById(id));
-  if (!flow || !stage || !scenes.length || paths.some(path => !path)) return;
+  const vertical = [...document.querySelectorAll('.grid-vertical line')];
+  const horizontal = [...document.querySelectorAll('.grid-horizontal line')];
+  if (!flow || !stage || !scenes.length || vertical.length !== 4 || horizontal.length !== 4) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const suitable = matchMedia('(min-width: 320px) and (min-height: 620px)');
   const portrait = matchMedia('(max-width: 767px)');
@@ -61,9 +53,16 @@ export function initGrid() {
 
   function draw() {
     const state = sceneState(position, scenes.length);
-    const geometry = portrait.matches ? mobileFrames : desktopFrames;
-    paths.forEach((path, i) => path.setAttribute('d', pathData(interpolatePoints(
-      geometry[state.from][i], geometry[state.to][i], state.gridProgress))));
+    const geometry = portrait.matches ? mobileGrids : desktopGrids;
+    const grid = interpolateGrid(geometry[state.from], geometry[state.to], state.gridProgress);
+    vertical.forEach((line, i) => {
+      line.setAttribute('x1', grid.x[i]);
+      line.setAttribute('x2', grid.x[i]);
+    });
+    horizontal.forEach((line, i) => {
+      line.setAttribute('y1', grid.y[i]);
+      line.setAttribute('y2', grid.y[i]);
+    });
     scenes.forEach((scene, i) => {
       const opacity = state.opacities[i];
       scene.style.opacity = opacity;

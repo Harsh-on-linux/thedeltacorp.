@@ -27,12 +27,30 @@ test('outgoing content clears before incoming content can appear', () => {
 });
 
 test('the grid reshapes during a blank content interval', () => {
-  for (const fraction of [.38, .4, .5, .6, .62]) {
+  for (const fraction of [.35, .4, .5, .6, .65]) {
     assert.ok(sceneState(1 + fraction).opacities.every(value => value < 1e-12));
   }
   const midpoint = sceneState(1.5);
   assert.equal(midpoint.active, 2);
   assert.ok(Math.abs(midpoint.gridProgress - .5) < 1e-12);
+});
+
+test('content fades and grid motion remain strictly sequential', () => {
+  for (let scene = 0; scene < 3; scene++) {
+    for (let sample = 0; sample < 1000; sample++) {
+      const state = sceneState(scene + sample / 1000);
+      if (state.gridProgress > 0 && state.gridProgress < 1) {
+        assert.ok(state.opacities.every(value => value < 1e-12),
+          `Content is visible while scene ${scene}'s grid is moving at sample ${sample}`);
+      }
+      if (state.opacities[state.to] > 0) {
+        assert.equal(state.gridProgress, 1, 'Incoming content must wait for the finished grid');
+      }
+      if (state.opacities[state.from] > 0) {
+        assert.equal(state.gridProgress, 0, 'The grid must wait for outgoing content to clear');
+      }
+    }
+  }
 });
 
 test('holds and fades operate only on the two adjacent scenes', () => {
@@ -60,8 +78,8 @@ test('grid easing stays bounded and monotone within a transition', () => {
     assert.ok(gridProgress >= previous && gridProgress <= 1);
     previous = gridProgress;
   }
-  assert.equal(sceneState(.22).gridProgress, 0);
-  assert.equal(sceneState(.78).gridProgress, 1);
+  assert.equal(sceneState(.35).gridProgress, 0);
+  assert.equal(sceneState(.65).gridProgress, 1);
 });
 
 test('point interpolation clamps endpoints and never mutates input geometry', () => {
