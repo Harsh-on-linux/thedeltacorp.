@@ -156,8 +156,6 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
 .intro-shutter { animation: open-shutter var(--opening-duration) var(--opening-ease) var(--opening-delay) both; }
 .intro-gate { transform-box: view-box; animation: open-aperture var(--opening-duration) var(--opening-ease) var(--opening-delay) both; }
 .intro-plug { animation: open-center .18s ease-in var(--opening-delay) both; }
-.skip-intro { position: absolute; right: 7%; bottom: 1.5rem; min-height: 44px; padding: .5rem 1rem; color: var(--paper); background: var(--black); border: 1px solid #646460; cursor: pointer; font-size: .875rem; }
-.skip-intro:focus-visible { outline-color: #8da6ff; }
 @keyframes draw-mark { to { stroke-dashoffset: 0; } }
 @keyframes open-shutter { from { transform: translate(0, 0); } to { transform: translate(var(--door-x), var(--door-y)); } }
 @keyframes open-aperture { from { transform: scale(1); } to { transform: scale(var(--reveal-scale)); } }

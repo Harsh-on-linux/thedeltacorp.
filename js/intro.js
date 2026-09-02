@@ -9,8 +9,7 @@ export function shouldPlayIntro({ enhanced, reduced, hash, scroll, seen, hidden 
 export function initIntro({ doc = document, win = window, createArt = createIntroArt } = {}) {
   const intro = doc.querySelector('.intro');
   const template = doc.querySelector('#intro-door-template');
-  const skip = doc.querySelector('.skip-intro');
-  if (!intro || !template || !skip) return;
+  if (!intro || !template) return;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
   let seen = false;
   try { seen = win.sessionStorage.getItem(SESSION_KEY) === '1'; } catch { /* Storage is optional. */ }
@@ -30,8 +29,6 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
     if (finished) return;
     finished = true;
     win.clearTimeout(timer);
-    const hadFocus = intro.contains(doc.activeElement);
-    if (hadFocus) doc.querySelector('.home-link')?.focus({ preventScroll: true });
     intro.hidden = true;
     removers.forEach(remove => remove());
     intro.querySelectorAll('.intro-art').forEach(art => art.remove());
@@ -41,11 +38,10 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
   timer = win.setTimeout(finish, 3900);
   try {
     const art = createArt(template, doc, win.innerWidth, win.innerHeight);
-    intro.insertBefore(art, skip);
+    intro.append(art);
     on(intro, 'animationend', event => {
       if (event.animationName === 'open-shutter') finish();
     });
-    on(skip, 'click', finish);
     // Finish before Tab/focus or a native scrolling gesture reaches the site.
     on(win, 'keydown', finish, true);
     on(win, 'pointerdown', finish, true);

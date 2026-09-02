@@ -23,7 +23,6 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   const win = new Events();
   const reduced = new Events();
   const intro = new Events();
-  const skip = new Events();
   const artworks = [];
   const artCalls = [];
   const timers = new Map();
@@ -32,8 +31,8 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   let homeFocusCount = 0;
   const home = { focus(options) { homeFocusCount++; doc.activeElement = home; home.focusOptions = options; } };
   intro.hidden = true;
-  intro.contains = element => element === intro || element === skip || artworks.includes(element);
-  intro.insertBefore = art => artworks.push(art);
+  intro.contains = element => element === intro || artworks.includes(element);
+  intro.append = art => artworks.push(art);
   intro.querySelectorAll = selector => selector === '.intro-art' ? [...artworks] : [];
   const template = { content: { firstElementChild: { cloneNode() {
     const art = {
@@ -49,7 +48,7 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   doc.documentElement = { classList: { contains: () => overrides.enhanced ?? true } };
   doc.hidden = overrides.hidden ?? false;
   doc.activeElement = {};
-  doc.querySelector = selector => ({ '.intro': intro, '#intro-door-template': template, '.skip-intro': skip, '.home-link': home })[selector];
+  doc.querySelector = selector => ({ '.intro': intro, '#intro-door-template': template, '.home-link': home })[selector];
   reduced.matches = overrides.reduced ?? false;
   win.matchMedia = () => reduced;
   win.location = { hash: overrides.hash ?? '' };
@@ -63,7 +62,7 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   win.setTimeout = (callback, delay) => { timers.set(++nextTimer, { callback, delay }); return nextTimer; };
   win.clearTimeout = id => timers.delete(id);
   return {
-    doc, win, reduced, intro, skip, home, artworks, artCalls, template, timers, storage,
+    doc, win, reduced, intro, home, artworks, artCalls, template, timers, storage,
     get homeFocusCount() { return homeFocusCount; },
     start() { initIntro({ doc, win, createArt }); },
     expire() { for (const { callback } of [...timers.values()]) callback(); },
@@ -71,7 +70,7 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
       assert.equal(intro.hidden, true, 'The page is uncovered');
       assert.equal(artworks.length, 0, 'Temporary opening artwork is removed');
       assert.equal(timers.size, 0, 'The failsafe timer is cleared');
-      for (const target of [intro, skip, win, doc, reduced]) assert.equal(target.listenerCount, 0, 'All temporary listeners are removed');
+      for (const target of [intro, win, doc, reduced]) assert.equal(target.listenerCount, 0, 'All temporary listeners are removed');
     },
   };
 }
@@ -142,24 +141,24 @@ test('Tab cancels synchronously without preventing native keyboard navigation', 
   assert.equal(env.homeFocusCount, 0, 'Focus outside the intro is preserved');
 });
 
-test('skip restores focus to Home when dismissing the focused intro', () => {
+test('Escape dismisses without a visible control or focus change and cleanup is idempotent', () => {
   const env = environment();
   env.start();
-  env.doc.activeElement = env.skip;
-  env.skip.emit('click');
+  const focused = env.doc.activeElement;
+  env.win.emit('keydown', { key: 'Escape' });
   env.assertClean();
-  assert.equal(env.doc.activeElement, env.home);
-  assert.deepEqual(env.home.focusOptions, { preventScroll: true });
-  env.skip.emit('click');
+  assert.equal(env.doc.activeElement, focused);
+  env.win.emit('keydown', { key: 'Escape' });
   env.expire();
-  assert.equal(env.homeFocusCount, 1, 'Cleanup is idempotent');
+  env.assertClean();
+  assert.equal(env.homeFocusCount, 0);
 });
 
 test('focus entering site content cancels the cover while focus inside the intro does not', () => {
   const env = environment();
   env.start();
-  env.doc.activeElement = env.skip;
-  env.doc.emit('focusin', { target: env.skip });
+  env.doc.activeElement = env.artworks[0];
+  env.doc.emit('focusin', { target: env.artworks[0] });
   assert.equal(env.intro.hidden, false);
   const externalLink = {};
   env.doc.activeElement = externalLink;
