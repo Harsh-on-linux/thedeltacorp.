@@ -21,7 +21,7 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `js/grid-math.js` supplies bounded interpolation and scroll geometry.
 - `js/scene-math.js` defines scene visibility and geometry transition progress.
 - `js/brand-math.js` places the persistent logo between its hero and grid positions.
-- `js/intro.js` manages the optional opening, cancellation, session memory, and cleanup.
+- `js/intro.js` manages opening eligibility, reload replay, cancellation, and cleanup.
 - `js/intro-math.js` derives the opening geometry from the logo's aperture and four seams.
 - `js/intro-art.js` builds the SVG curtain and its attached logo pieces.
 - `js/projects.js` defines project media and manages gallery expansion, selection, focus, and playback.
@@ -34,7 +34,7 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `tests/scene-math.test.mjs` protects scene separation, blank transitions, and point interpolation.
 - `tests/grid-layouts.test.mjs` checks the actual desktop/mobile presets for ordered, bounded rules throughout transitions.
 - `tests/brand-math.test.mjs` checks the moving logo, grid alignment, viewport bounds, and reversed travel.
-- `tests/intro.test.mjs` checks opening eligibility, cancellation, focus, session memory, and failure cleanup.
+- `tests/intro.test.mjs` checks opening eligibility, repeated reload playback, initial restoration, cancellation, focus, and failure cleanup.
 - `tests/intro-geometry.test.mjs` checks shutter partitions, outward movement, and complete viewport coverage.
 - `tests/projects.test.mjs` checks gallery bounds, opening and closing, interrupted animation, focus, and media lifecycle.
 - `js/text-motion.js` and `js/text-motion-math.js` provide reversible letter and word reveals within the scene fades.
@@ -86,9 +86,9 @@ Enhanced mode requires a viewport at least 320px wide and 620px high, with no re
 
 JavaScript-free, reduced-motion, narrow, and short viewports use normal document flow. Rendering should stop when geometry settles and pause in background tabs.
 
-The palette uses paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, grid rules `#d2d2cc`, and a cobalt accent `#294ecc`. Four lines draw inward from the screen edges along the logo's inner seams, then the central rectangle forms on black. The outer triangle stays absent from the intro. Four shutters separate along those seams, carrying the lines with them. The reveal grows from the rectangle until the whole page is clear. Drawing and holding take 1.25 seconds, followed by a shared 2-second opening with gradual acceleration and deceleration. Geometry is calculated once for the viewport; CSS animates the sequence.
+The site palette uses paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, grid rules `#d2d2cc`, and a cobalt accent `#294ecc`. The intro is flat and monochrome: four thin paper-white lines draw inward from the screen edges along the logo's inner seams, then the central rectangle forms on solid black with sharp miter corners and no blue tint. The outer triangle stays absent from the intro. Four shutters separate along those seams, carrying the lines with them. The reveal grows from the rectangle until the whole page is clear. Drawing and holding take 1.25 seconds, followed by a shared 2-second opening with gradual acceleration and deceleration. Geometry is calculated once for the viewport; CSS animates the sequence.
 
-It plays on the first eligible home visit per tab session. Playback memory is versioned so a visitor who saw the earlier opening can see the corrected version once. The intro has no visible Skip intro button. Native input, navigation, resizing, a motion-preference change, or hiding the page dismisses it immediately. Deep links, restored scroll positions, and natural-flow fallbacks bypass it. A 3.9-second failsafe uncovers the page if animation completion fails.
+The intro replays on every full reload, including a reload at Work, Studio, Contact, or a restored scroll position, while preserving that destination and position. Fresh home visits at the top also play. Fresh deep links and restored non-reload visits bypass it, as do reduced motion, hidden documents, and natural-flow fallbacks. Previous playback and legacy session-storage flags do not suppress a new opening. Playback waits for initial page and scroll restoration to settle. The intro has no visible Skip intro button. Native input, navigation, resizing, a motion-preference change, or hiding the page dismisses it immediately. A 3.9-second failsafe uncovers the page if animation completion fails.
 
 During the first grid transition, the logo moves from the wordmark to a compact Home target at the top left. It follows the grid in later scenes and retraces its path when scrolling home. This persistent navigation mark is the exception to the scene-content blank interval; scene text still clears completely before grid motion. Its Home target remains at least 44px.
 
@@ -99,6 +99,8 @@ The preceding scene verification at 1280×720, 1440×900, and 320×620 covered l
 December 5 verification passed all 62 tests, JavaScript syntax checks, site integrity, and whitespace checks. Browser DOM and keyboard checks on port 4173 confirmed upward departure, staggered rising text, reverse scroll, and a completely blank interval with the stage pinned at zero at 1280×720. At 320×620, home, studio, contact, and project captions fit without horizontal overflow; Samcon's gallery opened at the Work-grid bounds, loaded its footer image, and returned focus on Escape without moving the background. At 320×560, original text and all scenes remained available in natural flow. At 1440×900, the studio groups aligned with their grid cells without overflow. No browser console warnings or errors appeared. No further screenshots or recordings were taken. Reduced-motion behavior is covered by source and automated checks; final video playback awaits owner-supplied media.
 
 The subsequent supplied-media update passed the same 62 tests, syntax, integrity, and whitespace checks. On a fresh preview origin at port 4185, all ten supplied images loaded and switched correctly at their original dimensions. Samcon's muted 960×540 demo played, advanced through the recording, and was released when selecting a screenshot. At a measured 320×620 CSS viewport, the grid and gallery remained in bounds without horizontal overflow and the selected video continued through resize; a 291×564 viewport used natural flow. No console warnings or errors appeared. No new capture was performed. The entry script, stylesheet, and project-module import are versioned to refresh cached media configuration.
+
+The reload and monochrome intro refinement passed 68 tests. Browser checks confirmed playback on a fresh home visit, two consecutive home reloads, and a Work reload that retained its hash and exact scroll position during and after playback. Computed intro strokes were white and the curtain black. Completion removed the artwork; Escape dismissed it immediately without moving the page. No console warnings/errors or new captures occurred.
 
 See `AGENTS.md` before making changes. Use focused branches and meaningful commits, and record validation in the corresponding pull request.
 

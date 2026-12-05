@@ -1,5 +1,5 @@
 import { initGrid } from './grid.js';
-import { initIntro } from './intro.js';
+import { initIntro } from './intro.js?v=20261205-intro';
 import { initProjects } from './projects.js?v=20261205-cards';
 
 const grid = initGrid();
