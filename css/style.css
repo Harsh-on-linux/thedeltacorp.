@@ -149,7 +149,8 @@ html:has(.project-gallery[open]) { overflow: hidden; }
   .scenes-ready .brand-mark { visibility: hidden; }
   .scenes-ready .grid-brand { display: block; position: fixed; z-index: 11; left: 0; top: 0; pointer-events: none; width: var(--brand-size); transform: translate3d(var(--brand-x), var(--brand-y), 0); }
   .scenes-ready .scene-flow { height: 400svh; }
-  .scenes-ready .scene-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .scenes-ready .scene-stage { position: sticky; top: 0; height: 100svh; height: 100dvh; overflow: clip; }
+  .scenes-ready .scene-stage::before { content: ''; position: absolute; top: 0; left: 0; width: 0; height: 100svh; height: 100lvh; visibility: hidden; pointer-events: none; }
   .scenes-ready .frame-grid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .frame-grid line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .scenes-ready .scene { position: absolute; z-index: 1; inset: 0; padding: 0; min-height: 0; border: 0; opacity: 0; visibility: hidden; }
@@ -217,7 +218,7 @@ html:has(.project-gallery[open]) { overflow: hidden; }
 }
 /* Shutters and the reveal aperture share the logo's own seams. */
 .intro[hidden] { display: none; }
-.intro { position: fixed; z-index: 30; inset: 0; overflow: clip; --opening-duration: 2s; --opening-delay: 1.25s; --opening-ease: cubic-bezier(.45, 0, .55, 1); }
+.intro { position: fixed; z-index: 30; inset: 0; overflow: clip; pointer-events: none; --opening-duration: 2s; --opening-delay: 1.25s; --opening-ease: cubic-bezier(.45, 0, .55, 1); }
 .intro-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .intro-curtain { fill: #000; }
 #intro-logo-lines { stroke: #fff; stroke-width: 1; stroke-linecap: butt; stroke-linejoin: miter; }

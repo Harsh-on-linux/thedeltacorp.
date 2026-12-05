@@ -64,7 +64,7 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   win.innerHeight = overrides.height ?? 720;
   win.performance = { getEntriesByType() {
     if (overrides.navigationFailure) throw new Error('Navigation timing unavailable');
-    return [{ type: overrides.reload ? 'reload' : 'navigate' }];
+    return [{ type: overrides.reload ? 'reload' : overrides.restored ? 'back_forward' : 'navigate' }];
   } };
   if (overrides.frames) {
     win.requestAnimationFrame = callback => { frames.set(++nextFrame, callback); return nextFrame; };
@@ -101,7 +101,7 @@ test('intro eligibility respects home, reloads, restored scroll, motion, and vis
   assert.equal(shouldPlayIntro({ ...eligible, hash: '#home', scroll: 1 }), true);
   for (const override of [
     { enhanced: false }, { reduced: true }, { hash: '#work' }, { hash: '#main' },
-    { scroll: 2 }, { scroll: 900 }, { hidden: true },
+    { scroll: 2 }, { scroll: 900 }, { hidden: true }, { restored: true },
   ]) assert.equal(shouldPlayIntro({ ...eligible, ...override }), false, JSON.stringify(override));
   assert.equal(shouldPlayIntro({ ...eligible, seen: true }), true, 'Old playback history is ignored');
   for (const hash of ['', '#home', '#work', '#studio', '#contact']) {
@@ -113,7 +113,7 @@ test('intro eligibility respects home, reloads, restored scroll, motion, and vis
 });
 
 test('ineligible loads do not cover the page or install temporary work', () => {
-  for (const options of [{ enhanced: false }, { reduced: true }, { hash: '#contact' }, { scroll: 900 }, { hidden: true }]) {
+  for (const options of [{ enhanced: false }, { reduced: true }, { hash: '#contact' }, { scroll: 900 }, { hidden: true }, { restored: true }]) {
     const env = environment(options);
     env.start();
     env.assertClean();
@@ -197,6 +197,49 @@ test('reload startup waits for page restoration and fonts before two animation f
   assert.equal(env.win.scrollY, 900);
   env.win.emit('scroll');
   env.assertClean();
+});
+
+test('the prepaint cover stays up through restoration and hands off only to opaque artwork', async () => {
+  const env = environment({ reload: true, readyState: 'interactive', frames: true, waitForFonts: true });
+  let covered = true;
+  env.win.tdcIntroStartup = {
+    cancelled: false,
+    release() {
+      assert.equal(env.intro.hidden, false, 'Artwork is visible before removing the prepaint cover');
+      assert.equal(env.artworks.length, 1);
+      covered = false;
+    },
+  };
+  env.start();
+  assert.equal(covered, true);
+  env.showPage();
+  env.resolveFonts();
+  await Promise.resolve();
+  env.frame();
+  assert.equal(covered, true);
+  env.frame();
+  assert.equal(covered, false);
+  env.win.tdcIntroStartup.release = () => { covered = false; };
+  env.expire();
+  env.assertClean();
+});
+
+test('input or a failure deadline before module startup prevents a delayed opening', () => {
+  const env = environment();
+  let released = false;
+  env.win.tdcIntroStartup = { cancelled: true, release() { released = true; } };
+  env.start();
+  assert.equal(released, true);
+  assert.equal(env.artCalls.length, 0);
+  env.assertClean();
+  const pending = environment({ frames: true });
+  pending.win.tdcIntroStartup = { cancelled: false, release() {} };
+  pending.start();
+  pending.win.tdcIntroStartup.cancelled = true;
+  pending.frame();
+  pending.frame();
+  assert.equal(pending.artCalls.length, 0);
+  pending.assertClean();
 });
 
 test('font readiness has a short fallback and a late resolution cannot replay the opening', async () => {

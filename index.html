@@ -8,8 +8,10 @@
   <meta name="theme-color" content="#f2f2ee">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261205-intro">
-  <script type="module" src="js/main.js?v=20261205-activation"></script>
+  <style>html.intro-pending::before { content: ""; position: fixed; inset: 0; z-index: 31; background: #000; pointer-events: none; } @media (prefers-reduced-motion: reduce), (max-width: 319px), (max-height: 619px) { html.intro-pending::before { display: none; } }</style>
+  <script src="js/intro-startup.js?v=20261205-first-paint"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261205-viewport">
+  <script type="module" src="js/main.js?v=20261205-first-paint"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>

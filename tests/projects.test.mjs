@@ -22,6 +22,7 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
   const created = [];
   const animations = [];
   const observers = [];
+  const resizeObservers = [];
   doc.activeElement = {};
   doc.hidden = hidden;
   doc.documentElement = { classList: { contains: () => true } };
@@ -42,6 +43,10 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
   win.MutationObserver = class {
     constructor(callback) { observers.push(callback); }
     observe() {}
+  };
+  win.ResizeObserver = class {
+    constructor(callback) { this.callback = callback; resizeObservers.push(this); }
+    observe(target) { this.target = target; }
   };
   function node(tag = 'div') {
     const result = new Events();
@@ -139,7 +144,7 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
   doc.querySelector = selector => ({ '.project-gallery': dialog, '.project-grid': grid, '.scene-work': work })[selector] ?? null;
   doc.querySelectorAll = selector => selector === '.project-open' ? links : [];
   const controller = initProjects({ doc, win, beforeOpen });
-  return { doc, win, motion, dialog, grid, work, links, viewer, thumbnails, closeButton, content, cover, title, visit, created, animations, computed, observers, controller };
+  return { doc, win, motion, dialog, grid, work, links, viewer, thumbnails, closeButton, content, cover, title, visit, created, animations, computed, observers, resizeObservers, controller };
 }
 
 test('gallery expansion uses the Work grid when available and stays within every viewport', () => {
@@ -432,6 +437,76 @@ test('resizing during expansion settles an interactive gallery without stale ani
     assert.ok(parseFloat(env.dialog.style.top) + parseFloat(env.dialog.style.height) <= 620);
     await env.controller.close({ animate: false });
   } finally { project.video = original; }
+});
+
+test('late Work grid resizing updates gallery bounds without a window event or media reload', async () => {
+  const env = environment({ reduced: false });
+  assert.equal(env.resizeObservers[0].target, env.grid);
+  await env.controller.open('samcon', env.links[2]);
+  const player = env.viewer.children[0];
+  const created = env.created.length;
+  const plays = player.playCount;
+  env.grid.getBoundingClientRect = () => ({ left: 100, top: 180, right: 1340, bottom: 810, width: 1240, height: 630 });
+  env.resizeObservers[0].callback();
+  assert.equal(env.dialog.style.top, '180px');
+  assert.equal(env.dialog.style.height, '630px');
+  assert.equal(env.viewer.children[0], player);
+  assert.equal(env.created.length, created);
+  assert.equal(player.loadCount, 0);
+  assert.equal(player.playCount, plays, 'Geometry does not restart playback');
+  assert.equal(env.thumbnails.children[0].getAttribute('aria-pressed'), 'true');
+  await env.controller.close({ animate: false });
+});
+
+test('late grid sizing settles expansion only when bounds change and invalidates stale tracks', async () => {
+  const env = environment({ reduced: false, deferredAnimation: true });
+  const opening = env.controller.open('samcon', env.links[2]);
+  const player = env.viewer.children[0];
+  env.resizeObservers[0].callback();
+  assert.equal(env.content.inert, true, 'The initial unchanged size does not interrupt expansion');
+  assert.equal(player.playCount, 0);
+  env.grid.getBoundingClientRect = () => ({ left: 100, top: 170, right: 1340, bottom: 790, width: 1240, height: 620 });
+  env.resizeObservers[0].callback();
+  assert.equal(await opening, false);
+  assert.equal(env.dialog.open, true);
+  assert.equal(env.content.inert, false);
+  assert.equal(env.viewer.children[0], player);
+  assert.equal(player.playCount, 1);
+  env.animations.forEach(track => track.finish());
+  await Promise.resolve();
+  assert.equal(player.playCount, 1, 'Cancelled expansion cannot restart playback');
+  assert.equal(env.doc.activeElement, env.closeButton);
+  await env.controller.close({ animate: false });
+});
+
+test('grid observer skips closed and hidden galleries and refreshes on visibility without autoplay', async () => {
+  const env = environment({ reduced: false });
+  let reads = 0;
+  let top = 160;
+  env.grid.getBoundingClientRect = () => {
+    reads++;
+    return { left: 100, top, right: 1340, bottom: 760, width: 1240, height: 760 - top };
+  };
+  env.resizeObservers[0].callback();
+  assert.equal(reads, 0, 'Closed galleries do not measure geometry');
+  await env.controller.open('samcon', env.links[2]);
+  const player = env.viewer.children[0];
+  const before = reads;
+  env.doc.hidden = true;
+  env.doc.emit('visibilitychange');
+  top = 190;
+  env.resizeObservers[0].callback();
+  env.win.emit('resize');
+  assert.equal(reads, before, 'Hidden galleries defer all geometry work');
+  env.doc.hidden = false;
+  env.doc.emit('visibilitychange');
+  assert.equal(env.dialog.style.top, '190px');
+  assert.equal(env.viewer.children[0], player);
+  assert.equal(player.playCount, 1, 'Returning to the tab does not resume playback');
+  await env.controller.close({ animate: false });
+  const after = reads;
+  env.resizeObservers[0].callback();
+  assert.equal(reads, after);
 });
 
 test('Escape during opening continues from the painted clip, cover and opacity', async () => {
