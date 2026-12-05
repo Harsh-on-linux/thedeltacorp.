@@ -209,6 +209,21 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
     return frame;
   }
 
+  function resizeDialog(force = false) {
+    if (!dialog.open || doc.hidden) return;
+    if (closing) { close({ animate: false }); return; }
+    const nextFrame = positionDialog();
+    const changed = !frame || Object.keys(nextFrame).some(property => nextFrame[property] !== frame[property]);
+    frame = nextFrame;
+    // The initial observer notification need not interrupt a card expansion.
+    if (!force && !changed) return;
+    if (animation) {
+      revision++;
+      stopMotion();
+      settleOpen();
+    }
+  }
+
   function finishClose(restoreFocus) {
     stopMotion();
     releaseMedia();
@@ -330,19 +345,16 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
   dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
   const leave = () => close({ animate: false, restoreFocus: false });
   win.addEventListener('hashchange', leave);
-  win.addEventListener('resize', () => {
-    if (!dialog.open) return;
-    if (closing) { close({ animate: false }); return; }
-    frame = positionDialog();
-    if (animation) {
-      revision++;
-      stopMotion();
-      settleOpen();
-    }
-  });
+  win.addEventListener('resize', () => resizeDialog(true));
+  // Browser chrome can finish changing dvh after its window resize event.
+  // Follow the actual Work cell without replacing the selected media.
+  if (typeof win.ResizeObserver === 'function') new win.ResizeObserver(() => resizeDialog()).observe(grid);
   win.addEventListener('pagehide', leave);
   reduced.addEventListener('change', leave);
-  doc.addEventListener('visibilitychange', () => { if (doc.hidden) pauseMedia(); });
+  doc.addEventListener('visibilitychange', () => {
+    if (doc.hidden) pauseMedia();
+    else resizeDialog();
+  });
   const observer = new win.MutationObserver(() => { if (active && work.inert) leave(); });
   observer.observe(work, { attributes: true, attributeFilter: ['inert', 'aria-hidden'] });
   return { open, close };

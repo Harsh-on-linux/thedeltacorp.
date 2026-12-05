@@ -40,12 +40,16 @@ export function initGrid() {
   let step = innerHeight;
   let position = 0;
   let frame = 0;
+  let measureFrame = 0;
+  let measurePending = false;
   let lastTime = 0;
   let focusTarget = null;
   let accessibleScene = -1;
   let brandOrigin;
   let homeOrigin;
   let stageSize;
+  let flowHeight = 0;
+  let stageWidth = 0;
 
   function setAccess(index) {
     if (accessibleScene === index) return;
@@ -106,6 +110,10 @@ export function initGrid() {
   function tick(time) {
     frame = 0;
     if (!enabled || document.hidden) return;
+    // A resize may queue behind an existing scroll frame. Never draw that
+    // frame against the old range before preserving the current scene.
+    if (measurePending) measure();
+    if (!enabled) return;
     const target = clamp((scrollY - start) / step, 0, scenes.length - 1);
     const delta = lastTime ? Math.min(time - lastTime, 64) : 16;
     lastTime = time;
@@ -120,6 +128,8 @@ export function initGrid() {
   }
 
   function measure() {
+    if (document.hidden && measured) { measurePending = true; return; }
+    measurePending = false;
     const previous = enabled;
     const ratio = measured ? clamp((scrollY - start) / step, 0, scenes.length - 1) : 0;
     const nearest = !previous && measured ? scenes.reduce((best, scene, index) =>
@@ -129,18 +139,32 @@ export function initGrid() {
     accessibleScene = null;
     if (enabled) {
       start = flow.getBoundingClientRect().top + scrollY;
-      step = (flow.offsetHeight - stage.offsetHeight) / (scenes.length - 1);
+      const nextFlowHeight = flow.offsetHeight;
+      const stageRect = stage.getBoundingClientRect();
+      const layoutChanged = previous && (nextFlowHeight !== flowHeight || stageRect.width !== stageWidth);
+      // The stage follows browser chrome, but scene stops use the stable large
+      // viewport. Toolbar movement therefore cannot fade a settled scene, and
+      // Contact stays visible throughout the extra native range at the bottom.
+      const largeHeight = parseFloat(globalThis.getComputedStyle?.(stage, '::before')?.height) || 0;
+      const viewportHeight = Math.max(stage.offsetHeight, largeHeight);
+      step = (nextFlowHeight - viewportHeight) / (scenes.length - 1);
       if (brand && traveler && home) {
         rootStyle.setProperty('--home-x', '0px');
         rootStyle.setProperty('--home-y', '0px');
         const markRect = brand.getBoundingClientRect();
         const homeRect = home.getBoundingClientRect();
-        const stageRect = stage.getBoundingClientRect();
         brandOrigin = { x: markRect.left, y: markRect.top - stageRect.top, size: markRect.width };
         homeOrigin = { x: homeRect.left + homeRect.width / 2, y: homeRect.top + homeRect.height / 2 };
         stageSize = { width: stageRect.width, height: stageRect.height };
       }
-      if (measured) scrollTo({ top: start + (previous ? ratio : nearest) * step, behavior: 'instant' });
+      // Toolbar-only changes leave the small-viewport flow unchanged: keep
+      // native scrolling in control. A full layout resize retains the current
+      // scene, including when the browser has already clamped its old scroll.
+      if (measured && (!previous || layoutChanged)) {
+        scrollTo({ top: start + (previous ? position : nearest) * step, behavior: 'instant' });
+      }
+      flowHeight = nextFlowHeight;
+      stageWidth = stageRect.width;
       position = clamp((scrollY - start) / step, 0, scenes.length - 1);
       draw();
     } else {
@@ -158,6 +182,15 @@ export function initGrid() {
       if (previous) scenes[Math.round(ratio)].scrollIntoView({ behavior: 'instant', block: 'start' });
     }
     measured = true;
+  }
+
+  function requestMeasure() {
+    measurePending = true;
+    if (measureFrame || document.hidden) return;
+    measureFrame = requestAnimationFrame(() => {
+      measureFrame = 0;
+      measure();
+    });
   }
 
   function navigate(index, instant = false, focus = true) {
@@ -180,7 +213,11 @@ export function initGrid() {
     if (index >= 0) navigate(index);
   });
   addEventListener('scroll', requestFrame, { passive: true });
-  addEventListener('resize', measure);
+  addEventListener('resize', requestMeasure);
+  // Dynamic viewport units can settle after the window resize event. Observe
+  // the actual stage rather than copying visualViewport sizes (pinch zoom).
+  if (typeof ResizeObserver === 'function') new ResizeObserver(requestMeasure).observe(stage);
+  globalThis.visualViewport?.addEventListener('resize', requestMeasure);
   addEventListener('pageshow', event => {
     measure();
     // A fresh load can restore native scroll after the module's first draw.
@@ -190,13 +227,18 @@ export function initGrid() {
       if (index >= 0) navigate(index, true, false);
     }
   });
-  reduced.addEventListener('change', measure);
-  suitable.addEventListener('change', measure);
-  portrait.addEventListener('change', measure);
+  reduced.addEventListener('change', requestMeasure);
+  suitable.addEventListener('change', requestMeasure);
+  portrait.addEventListener('change', requestMeasure);
   document.fonts?.ready.then(measure);
   document.addEventListener('visibilitychange', () => {
     lastTime = 0;
-    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(measureFrame);
+      frame = 0;
+      measureFrame = 0;
+    } else if (measurePending) measure();
     else requestFrame();
   });
   measure();

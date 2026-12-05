@@ -3,24 +3,27 @@ import { createIntroArt } from './intro-art.js';
 // Initialization belongs to this document, rather than a persisted tab session.
 const initialized = new WeakSet();
 
-export function shouldPlayIntro({ enhanced, reduced, hash, scroll, hidden, reload = false }) {
-  return enhanced && !reduced && !hidden && (reload || ((!hash || hash === '#home') && scroll < 2));
+export function shouldPlayIntro({ enhanced, reduced, hash, scroll, hidden, reload = false, restored = false }) {
+  return enhanced && !reduced && !hidden && !restored && (reload || ((!hash || hash === '#home') && scroll < 2));
 }
 
 export function initIntro({ doc = document, win = window, createArt = createIntroArt } = {}) {
+  const startup = win.tdcIntroStartup;
   const intro = doc.querySelector('.intro');
   const template = doc.querySelector('#intro-door-template');
-  if (!intro || !template || initialized.has(intro)) return;
+  if (!intro || !template || startup?.cancelled) { startup?.release(); return; }
+  if (initialized.has(intro)) return;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
   // Chrome can run this module while pre-opening an address-bar suggestion.
   // That document is hidden until activation; don't spend its intro offscreen.
   if (doc.prerendering) {
-    if (reduced.matches) return;
+    if (reduced.matches) { startup?.release(); return; }
     initialized.add(intro);
     function stopWaiting() {
       doc.removeEventListener('prerenderingchange', activate);
       doc.removeEventListener('visibilitychange', activate);
       win.removeEventListener('pagehide', stopWaiting);
+      if (doc.prerendering || doc.hidden) startup?.cancel();
     }
     function activate() {
       // Browsers can update activation and visibility in either order.
@@ -34,13 +37,14 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
     win.addEventListener('pagehide', stopWaiting);
     return;
   }
-  let reload = false;
-  try { reload = win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload'; } catch { /* Navigation timing is optional. */ }
+  let navigation;
+  try { navigation = win.performance?.getEntriesByType?.('navigation')?.[0]?.type; } catch { /* Navigation timing is optional. */ }
   const eligible = () => shouldPlayIntro({
     enhanced: doc.documentElement.classList.contains('scenes-ready'),
-    reduced: reduced.matches, hash: win.location.hash, scroll: win.scrollY, hidden: doc.hidden, reload,
+    reduced: reduced.matches, hash: win.location.hash, scroll: win.scrollY, hidden: doc.hidden,
+    reload: navigation === 'reload', restored: navigation === 'back_forward',
   });
-  if (!eligible()) return;
+  if (!eligible()) { startup?.release(); return; }
   initialized.add(intro);
 
   let finished = false;
@@ -64,6 +68,7 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
     if (frame) win.cancelAnimationFrame?.(frame);
     frame = 0;
     intro.hidden = true;
+    startup?.release();
     removers.forEach(remove => remove());
     intro.querySelectorAll('.intro-art').forEach(art => art.remove());
   }
@@ -71,7 +76,7 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
   function start() {
     frame = 0;
     if (finished) return;
-    if (!eligible()) { finish(); return; }
+    if (startup?.cancelled || !eligible()) { finish(); return; }
     win.clearTimeout(startupTimer);
     win.clearTimeout(fontTimer);
     // A broken animation cannot leave a curtain over the page.
@@ -86,6 +91,8 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
       on(win, 'scroll', finish, { passive: true });
       on(doc, 'focusin', event => { if (!intro.contains(event.target)) finish(); });
       intro.hidden = false;
+      // The SVG starts fully opaque. Hand off in the same task, with no exposed frame.
+      startup?.release();
     } catch {
       finish();
     }

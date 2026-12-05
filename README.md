@@ -21,6 +21,7 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `js/grid-math.js` supplies bounded interpolation and scroll geometry.
 - `js/scene-math.js` defines scene visibility and geometry transition progress.
 - `js/brand-math.js` places the persistent logo between its hero and grid positions.
+- `js/intro-startup.js` installs a cancellable first-paint cover before page content is parsed.
 - `js/intro.js` manages opening eligibility, reload replay, cancellation, and cleanup.
 - `js/intro-math.js` derives the opening geometry from the logo's aperture and four seams.
 - `js/intro-art.js` builds the SVG curtain and its attached logo pieces.
@@ -70,6 +71,7 @@ node --check js/grid.js
 node --check js/grid-math.js
 node --check js/scene-math.js
 node --check js/brand-math.js
+node --check js/intro-startup.js
 node --check js/intro.js
 node --check js/intro-math.js
 node --check js/intro-art.js
@@ -82,13 +84,15 @@ node --test tests/*.test.mjs
 
 In a browser, check scene changes, keyboard focus, deep links, navigation, contact actions, mobile layouts, and natural-flow fallbacks. For every project, verify the cover, cell expansion, image selection, available video playback, Visit site link, Close/Escape focus return, resize, and hidden-page pause. Confirm that Samcon uses the footer cover and the product-showcase recording when available. Content and live-site links must remain usable without JavaScript.
 
-Enhanced mode requires a viewport at least 320px wide and 620px high, with no reduced-motion preference. A sticky viewport holds four absolute scenes while a `400svh` main element provides native scroll progress. Outgoing content clears completely before the grid moves; the next content appears only after the rules settle. Inactive scenes are inert and hidden from assistive technology; a scene becomes active only above `.5` opacity. Header anchors map to scene positions and preserve hash navigation.
+Enhanced mode requires a viewport at least 320px wide and 620px high, with no reduced-motion preference. A sticky `100dvh` viewport holds four absolute scenes while a `400svh` main element provides native scroll progress. The stage fills the available height as mobile browser controls hide or return. Scroll progress uses the stable large viewport height, keeping settled scenes visible throughout toolbar motion without writing to native scroll. Full window and orientation changes preserve the current scene. Outgoing content clears completely before the grid moves; the next content appears only after the rules settle. Inactive scenes are inert and hidden from assistive technology; a scene becomes active only above `.5` opacity. Header anchors map to scene positions and preserve hash navigation.
 
 JavaScript-free, reduced-motion, narrow, and short viewports use normal document flow. Rendering should stop when geometry settles and pause in background tabs.
 
 The site palette uses paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, grid rules `#d2d2cc`, and a cobalt accent `#294ecc`. The intro is flat and monochrome: four thin paper-white lines draw inward from the screen edges along the logo's inner seams, then the central rectangle forms on solid black with sharp miter corners and no blue tint. The outer triangle stays absent from the intro. Four shutters separate along those seams, carrying the lines with them. The reveal grows from the rectangle until the whole page is clear. Drawing and holding take 1.25 seconds, followed by a shared 2-second opening with gradual acceleration and deceleration. Geometry is calculated once for the viewport; CSS animates the sequence.
 
 The intro replays on every full reload, including a reload at Work, Studio, Contact, or a restored scroll position, while preserving that destination and position. Fresh home visits at the top also play. Fresh deep links and restored non-reload visits bypass it, as do reduced motion, hidden documents, and natural-flow fallbacks. Previous playback and legacy session-storage flags do not suppress a new opening. Playback waits for initial page and scroll restoration to settle. The intro has no visible Skip intro button. Native input, navigation, resizing, a motion-preference change, or hiding the page dismisses it immediately. A 3.9-second failsafe uncovers the page if animation completion fails.
+
+A small synchronous head script covers eligible visits before page content can paint, then hands off to the fully opaque intro artwork after restoration and font measurement. The cover accepts native input and has its own 3.9-second failure deadline; cancellation or a missing module prevents any delayed replay. History restores, fresh deep links, reduced motion, and natural-flow layouts bypass this first-paint cover. Without JavaScript, the original document remains visible in normal flow.
 
 During the first grid transition, the logo moves from the wordmark to a compact Home target at the top left. It follows the grid in later scenes and retraces its path when scrolling home. This persistent navigation mark is the exception to the scene-content blank interval; scene text still clears completely before grid motion. Its Home target remains at least 44px.
 
@@ -101,6 +105,8 @@ December 5 verification passed all 62 tests, JavaScript syntax checks, site inte
 The subsequent supplied-media update passed the same 62 tests, syntax, integrity, and whitespace checks. On a fresh preview origin at port 4185, all ten supplied images loaded and switched correctly at their original dimensions. Samcon's muted 960×540 demo played, advanced through the recording, and was released when selecting a screenshot. At a measured 320×620 CSS viewport, the grid and gallery remained in bounds without horizontal overflow and the selected video continued through resize; a 291×564 viewport used natural flow. No console warnings or errors appeared. No new capture was performed. The entry script, stylesheet, and project-module import are versioned to refresh cached media configuration.
 
 The reload and monochrome intro refinement passed 68 tests. Browser checks confirmed playback on a fresh home visit, two consecutive home reloads, and a Work reload that retained its hash and exact scroll position during and after playback. Computed intro strokes were white and the curtain black. Completion removed the artwork; Escape dismissed it immediately without moving the page. No console warnings/errors or new captures occurred.
+
+The December 5 first-paint and viewport fixes passed all 87 tests, every JavaScript syntax check, site integrity, and whitespace checks. Browser checks on port 4174 confirmed the pending black cover, its handoff to the white-line intro on a Work reload, preserved scroll, Escape dismissal, and recovery when the main module was deliberately omitted in an ignored local fixture. At 320×620, the page had no horizontal overflow; 320×560 restored natural flow. A local toolbar fixture held the small/large viewport measurements steady while the visible height changed from 620 to 844px: Work and Contact remained visible, the stage filled the viewport, and Samcon's gallery followed its grid without replacing the video. Escape restored its opener and released the video. Desktop checks confirmed all three covers and galleries, Ad Aangan's first image, Hacko's first image, Close/Escape, and a clean console. Gallery bounds also observe delayed grid changes after a window resize event. These checks simulate mobile toolbar geometry; no physical iOS/Android browser was available. Reduced-motion and hidden-page behavior are protected by automated tests and source review rather than separate browser emulation. This follow-up uses actual commit timestamps.
 
 See `AGENTS.md` before making changes. Use focused branches and meaningful commits, and record validation in the corresponding pull request.
 

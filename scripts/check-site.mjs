@@ -19,7 +19,7 @@ for (const [, attribute, target] of html.matchAll(/\b(src|href)="([^"]*)"/g)) {
   }
 }
 
-for (const module of ['main.js', 'grid.js', 'grid-math.js', 'scene-math.js', 'brand-math.js', 'intro.js', 'intro-art.js', 'intro-math.js', 'projects.js', 'text-motion.js', 'text-motion-math.js']) {
+for (const module of ['main.js', 'grid.js', 'grid-math.js', 'scene-math.js', 'brand-math.js', 'intro-startup.js', 'intro.js', 'intro-art.js', 'intro-math.js', 'projects.js', 'text-motion.js', 'text-motion-math.js']) {
   const path = resolve(root, 'js', module);
   const source = readFileSync(path, 'utf8');
   for (const [, dependency] of source.matchAll(/from\s+['"](\.[^'"]+)['"]/g)) {

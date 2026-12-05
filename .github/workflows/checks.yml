@@ -21,6 +21,7 @@ jobs:
           node --check js/grid-math.js
           node --check js/scene-math.js
           node --check js/brand-math.js
+          node --check js/intro-startup.js
           node --check js/intro.js
           node --check js/intro-art.js
           node --check js/intro-math.js
