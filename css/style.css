@@ -68,15 +68,19 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
 .project-caption { position: absolute; z-index: 1; inset: auto 0 0; padding: 1.25rem; pointer-events: none; }
 .project-caption h3 { color: #fff; font-size: .875rem; line-height: 1.3; letter-spacing: .01em; text-shadow: 0 1px 8px rgb(0 0 0 / .45); }
 .project-gallery { position: fixed; inset: auto; margin: 0; padding: 0; border: 1px solid var(--rule); max-width: none; max-height: none; color: var(--ink); background: var(--paper); overflow: hidden; transform-origin: 0 0; }
-.project-gallery::backdrop { background: rgb(242 242 238 / .72); }
+.project-gallery::backdrop { background: rgb(242 242 238 / .72); transition: background-color 280ms ease-out; }
+.project-gallery.is-entering:not(.has-backdrop)::backdrop, .project-gallery.is-closing::backdrop { background-color: transparent; }
 .project-gallery:focus { outline: none; }
 html:has(.project-gallery[open]) { overflow: hidden; }
-.gallery-transition-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
-.project-gallery:has(.gallery-visit[href^="https://ad-aangan.in"]) .gallery-transition-cover { object-position: center bottom; transform: scale(1.12); transform-origin: center bottom; }
-.project-gallery:has(.gallery-visit[href^="https://samcon-two.vercel.app"]) .gallery-transition-cover { object-position: 50% 45%; }
+.gallery-transition-cover { position: absolute; left: -1px; top: -1px; overflow: hidden; visibility: hidden; transform-origin: 0 0; pointer-events: none; }
+.project-gallery[data-project="ad-aangan"] .gallery-transition-cover img { object-position: center bottom; transform: scale(1.12); transform-origin: center bottom; }
+.project-gallery[data-project="samcon"] .gallery-transition-cover img { object-position: 50% 45%; }
 .gallery-content { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--paper); }
-.project-gallery.is-entering .gallery-transition-cover, .project-gallery.is-closing .gallery-transition-cover { opacity: 1; }
-.project-gallery.is-entering .gallery-content, .project-gallery.is-closing .gallery-content { opacity: 0; }
+.project-gallery.is-entering .gallery-transition-cover, .project-gallery.is-closing .gallery-transition-cover { visibility: visible; }
+.project-gallery.is-entering .gallery-content { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .project-gallery::backdrop { transition: none; }
+}
 .gallery-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex: none; padding: .5rem 1.25rem; border-bottom: 1px solid var(--rule); }
 .gallery-header h2 { font-size: clamp(1.5rem, 2.8vw, 2.25rem); letter-spacing: -.035em; }
 .gallery-actions { display: flex; align-items: center; gap: 1.5rem; }

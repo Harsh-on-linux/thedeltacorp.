@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { galleryFrame, galleryTransform, initProjects, projectMedia } from '../js/projects.js';
+import { galleryFrame, galleryReveal, initProjects, projectMedia } from '../js/projects.js';
 
 class Events {
   listeners = new Map();
@@ -37,6 +37,8 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
   };
   motion.matches = reduced;
   win.matchMedia = () => motion;
+  const computed = new Map();
+  win.getComputedStyle = element => computed.get(element) ?? {};
   win.MutationObserver = class {
     constructor(callback) { observers.push(callback); }
     observe() {}
@@ -92,10 +94,11 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
     dialog.open = false;
     if (nativeFocusScroll) win.scrollY += 95;
   };
-  dialog.animate = () => {
+  function animate(keyframes, timing) {
     let resolve;
     let reject;
     const animation = {
+      keyframes, timing, currentTime: 0,
       finished: new Promise((done, fail) => { resolve = done; reject = fail; }),
       finish() { resolve(); },
       cancel() { reject(new Error('Animation cancelled')); },
@@ -103,12 +106,15 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
     animations.push(animation);
     if (!deferredAnimation) animation.finish();
     return animation;
-  };
+  }
+  dialog.animate = animate;
   const title = node('h3');
   const visit = node('a');
   const closeButton = node('button');
   const content = node();
-  const cover = node('img');
+  const cover = node();
+  cover.append(node('img'));
+  cover.animate = content.animate = animate;
   const viewer = node();
   const thumbnails = node();
   const status = node('p');
@@ -133,7 +139,7 @@ function environment({ reduced = true, hidden = false, modal = true, deferredAni
   doc.querySelector = selector => ({ '.project-gallery': dialog, '.project-grid': grid, '.scene-work': work })[selector] ?? null;
   doc.querySelectorAll = selector => selector === '.project-open' ? links : [];
   const controller = initProjects({ doc, win, beforeOpen });
-  return { doc, win, motion, dialog, grid, work, links, viewer, thumbnails, closeButton, content, title, visit, created, animations, observers, controller };
+  return { doc, win, motion, dialog, grid, work, links, viewer, thumbnails, closeButton, content, cover, title, visit, created, animations, computed, observers, controller };
 }
 
 test('gallery expansion uses the Work grid when available and stays within every viewport', () => {
@@ -151,14 +157,13 @@ test('gallery expansion uses the Work grid when available and stays within every
   }
 });
 
-test('the expansion transform aligns the final gallery frame exactly with the source card', () => {
-  const from = { left: 720, top: 430, width: 620, height: 330 };
-  const to = { left: 100, top: 160, width: 1240, height: 600 };
-  const [, x, y, scaleX, scaleY] = galleryTransform(from, to).match(/translate\(([-.\d]+)px, ([-.\d]+)px\) scale\(([-.\d]+), ([-.\d]+)\)/).map(Number);
-  assert.equal(to.left + x, from.left);
-  assert.equal(to.top + y, from.top);
-  assert.equal(to.width * scaleX, from.width);
-  assert.equal(to.height * scaleY, from.height);
+test('the reveal starts at the card edges and the cover fills the final frame without stretching', () => {
+  const source = { left: 720, top: 430, width: 620, height: 330 };
+  const frame = { left: 100, top: 160, width: 1240, height: 600 };
+  const reveal = galleryReveal(source, frame);
+  assert.equal(reveal.clip, 'inset(270px 0px 0px 620px)');
+  assert.equal(reveal.card, 'translate(620px, 270px) scale(1)');
+  assert.equal(reveal.expanded, 'translate(0px, -30px) scale(2)');
 });
 
 test('without native dialog support project links keep their normal navigation behavior', () => {
@@ -190,7 +195,7 @@ test('native dialog focus cannot shift the background scene during opening or cl
     assert.equal(env.dialog.open, true);
     assert.equal(env.win.scrollY, 620, 'Focus scrolling is undone before the opening yields');
     assert.equal(env.win.scrollX, 17);
-    if (!reduced) env.animations[0].finish();
+    if (!reduced) env.animations.forEach(track => track.finish());
     assert.equal(await opening, true);
     assert.equal(env.win.scrollY, 620);
     assert.equal(env.doc.activeElement, env.closeButton);
@@ -321,12 +326,12 @@ test('Escape closes the gallery and restores its opener; leaving Work closes wit
   assert.equal(env.viewer.children.length, 0);
 });
 
-test('cancelling during expansion never loads media or lets a stale animation reopen the gallery', async () => {
+test('cancelling during expansion releases staged media and invalidates stale animation', async () => {
   const env = environment({ reduced: false, deferredAnimation: true });
   const opening = env.controller.open('hacko', env.links[0]);
   assert.equal(env.dialog.open, true);
   assert.equal(env.content.inert, true, 'Hidden controls are unavailable during expansion');
-  assert.equal(env.viewer.children.length, 0, 'Media waits for the card expansion to settle');
+  assert.equal(env.viewer.children[0].src, projectMedia.hacko.images[0].src, 'First image is ready as content fades in');
   await env.controller.close({ animate: false });
   assert.equal(await opening, false);
   env.animations[0].finish();
@@ -410,14 +415,14 @@ test('resizing during expansion settles an interactive gallery without stale ani
     const env = environment({ reduced: false, deferredAnimation: true });
     const opening = env.controller.open('ad-aangan', env.links[1]);
     assert.equal(env.content.inert, true);
-    assert.equal(env.viewer.children.length, 0);
+    const first = env.viewer.children[0];
     env.win.innerWidth = 320;
     env.win.innerHeight = 620;
     env.win.emit('resize');
     assert.equal(await opening, false, 'The old frame expansion is invalidated');
     assert.equal(env.dialog.open, true);
     assert.equal(env.content.inert, false);
-    assert.equal(env.viewer.children[0].src, project.images[0].src);
+    assert.equal(env.viewer.children[0], first, 'Settling on resize preserves the first image');
     assert.equal(env.doc.activeElement, env.closeButton);
     const selected = env.viewer.children[0];
     env.animations[0].finish();
@@ -427,4 +432,48 @@ test('resizing during expansion settles an interactive gallery without stale ani
     assert.ok(parseFloat(env.dialog.style.top) + parseFloat(env.dialog.style.height) <= 620);
     await env.controller.close({ animate: false });
   } finally { project.video = original; }
+});
+
+test('Escape during opening continues from the painted clip, cover and opacity', async () => {
+  const env = environment({ reduced: false, deferredAnimation: true });
+  const opening = env.controller.open('samcon', env.links[2]);
+  const player = env.viewer.children[0];
+  assert.equal(player.playCount, 0, 'The poster is staged but the video is not running');
+  const currentClip = 'inset(10px 350px 20px 0px)';
+  const currentCover = 'matrix(1.4, 0, 0, 1.4, 0, -10)';
+  env.computed.set(env.dialog, { clipPath: currentClip });
+  env.computed.set(env.cover, { transform: currentCover });
+  env.computed.set(env.content, { opacity: '.25' });
+  env.animations[0].currentTime = 200;
+  env.dialog.emit('cancel', { preventDefault() {} });
+  assert.equal(await opening, false);
+  const [clip, cover, content] = env.animations.slice(3);
+  assert.deepEqual(clip.keyframes[0], { clipPath: currentClip });
+  assert.deepEqual(cover.keyframes[0], { transform: currentCover });
+  assert.equal(content.keyframes[0].opacity, .25);
+  assert.ok(clip.timing.duration < 340);
+  assert.equal(env.dialog.open, true);
+  env.animations.slice(3).forEach(track => track.finish());
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(env.dialog.open, false);
+  assert.equal(player.playCount, 0);
+  assert.equal(env.doc.activeElement, env.links[2]);
+});
+
+test('closing a settled gallery fades the content back to the undistorted card', async () => {
+  const env = environment({ reduced: false, deferredAnimation: true });
+  const opening = env.controller.open('hacko', env.links[0]);
+  env.animations.forEach(track => track.finish());
+  assert.equal(await opening, true);
+  const closing = env.controller.close();
+  const [clip, cover, content] = env.animations.slice(3);
+  assert.equal(clip.keyframes[0].clipPath, 'inset(0px 0px 0px 0px)');
+  assert.match(cover.keyframes.at(-1).transform, /scale\(1\)$/);
+  assert.equal(content.keyframes[0].opacity, 1);
+  assert.equal(content.keyframes.at(-1).opacity, 0);
+  assert.equal(env.content.inert, true);
+  env.animations.slice(3).forEach(track => track.finish());
+  await closing;
+  assert.equal(env.dialog.open, false);
 });

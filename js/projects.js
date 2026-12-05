@@ -38,8 +38,18 @@ export function galleryFrame(grid, width, height, enhanced) {
     ? { left, top, width: right - left, height: bottom - top } : fallback;
 }
 
-export function galleryTransform(from, to) {
-  return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+export function galleryReveal(source, frame) {
+  const left = source.left - frame.left;
+  const top = source.top - frame.top;
+  const right = frame.width - left - source.width;
+  const bottom = frame.height - top - source.height;
+  const scale = Math.max(frame.width / source.width, frame.height / source.height);
+  const transform = (x, y, ratio) => `translate(${x}px, ${y}px) scale(${ratio})`;
+  return {
+    clip: `inset(${top}px ${right}px ${bottom}px ${left}px)`,
+    card: transform(left, top, 1),
+    expanded: transform((frame.width - source.width * scale) / 2, (frame.height - source.height * scale) / 2, scale),
+  };
 }
 
 export function initProjects({ doc = document, win = window, beforeOpen = () => {} } = {}) {
@@ -53,22 +63,56 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
   const closeButton = dialog.querySelector('.gallery-close');
   const content = dialog.querySelector('.gallery-content');
   const cover = dialog.querySelector('.gallery-transition-cover');
+  const coverImage = cover?.querySelector('img');
   const viewer = dialog.querySelector('.gallery-viewer');
   const thumbnails = dialog.querySelector('.gallery-thumbnails');
   const status = dialog.querySelector('.gallery-status');
-  if (!title || !visit || !closeButton || !content || !cover || !viewer || !thumbnails || !status) return;
+  if (!title || !visit || !closeButton || !content || !coverImage || !viewer || !thumbnails || !status) return;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 620;
-  const easing = 'cubic-bezier(.22, 1, .36, 1)';
+  const openDuration = 420;
+  const closeDuration = 340;
+  const openEasing = 'cubic-bezier(.22, .75, .24, 1)';
+  const closeEasing = 'cubic-bezier(.55, .06, .48, .95)';
+  const fullClip = 'inset(0px 0px 0px 0px)';
   let opener = null;
   let active = null;
   let animation = null;
   let revision = 0;
   let closing = false;
   let video = null;
-  let initialMedia = null;
+  let frame = null;
 
   function pauseMedia() { video?.pause(); }
+  function playMedia() {
+    if (!reduced.matches && !doc.hidden) video?.play()?.catch(() => {});
+  }
+  function stopMotion() {
+    animation?.forEach(track => track.cancel());
+    animation = null;
+  }
+  function canAnimate(source) {
+    return !reduced.matches && !doc.hidden && source.width > 0 && source.height > 0 &&
+      typeof dialog.animate === 'function' && typeof win.getComputedStyle === 'function';
+  }
+  function sizeCover(source) {
+    cover.style.width = `${source.width}px`;
+    cover.style.height = `${source.height}px`;
+  }
+  function startMotion(clip, image, fade, duration, easing) {
+    const transformTiming = { duration, easing, fill: 'both' };
+    animation = [
+      dialog.animate(clip, transformTiming),
+      cover.animate(image, transformTiming),
+      content.animate(fade, { duration, fill: 'both' }),
+    ];
+    return Promise.all(animation.map(track => track.finished));
+  }
+  function settleOpen() {
+    dialog.classList.remove('is-entering', 'has-backdrop');
+    content.inert = false;
+    playMedia();
+    closeButton.focus({ preventScroll: true });
+  }
 
   function preserveScroll(action) {
     const left = win.scrollX;
@@ -92,7 +136,7 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
     viewer.replaceChildren();
   }
 
-  function selectMedia(project, item, selectedButton) {
+  function selectMedia(project, item, selectedButton, autoplay = true) {
     releaseMedia();
     status.textContent = '';
     for (const button of thumbnails.querySelectorAll('button')) {
@@ -114,7 +158,7 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
       });
       viewer.append(player);
       video = player;
-      if (!reduced.matches && !doc.hidden) player.play()?.catch(() => {});
+      if (autoplay) playMedia();
     } else {
       const image = doc.createElement('img');
       image.src = item.src;
@@ -131,7 +175,7 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
     visit.href = project.url;
     visit.setAttribute('aria-label', `Visit ${project.name} website`);
     closeButton.setAttribute('aria-label', `Close ${project.name} gallery`);
-    cover.src = project.cover;
+    coverImage.src = project.cover;
     thumbnails.replaceChildren();
     const items = project.video ? [{ video: project.video }, ...project.images] : project.images;
     items.forEach((item, index) => {
@@ -154,7 +198,7 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
       button.addEventListener('click', () => selectMedia(project, item, button));
       thumbnails.append(button);
     });
-    return () => selectMedia(project, items[0], thumbnails.querySelector('button'));
+    selectMedia(project, items[0], thumbnails.querySelector('button'), false);
   }
 
   function positionDialog() {
@@ -166,18 +210,19 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
   }
 
   function finishClose(restoreFocus) {
-    animation?.cancel();
-    animation = null;
+    stopMotion();
     releaseMedia();
+    coverImage.removeAttribute('src');
     thumbnails.replaceChildren();
-    dialog.classList.remove('is-entering', 'is-closing');
+    dialog.classList.remove('is-entering', 'is-closing', 'has-backdrop');
     content.inert = false;
     opener?.setAttribute('aria-expanded', 'false');
     if (restoreFocus && opener?.isConnected && !work.inert) opener.focus({ preventScroll: true });
     opener = null;
     active = null;
     closing = false;
-    initialMedia = null;
+    frame = null;
+    delete dialog.dataset.project;
   }
 
   async function open(key, trigger) {
@@ -189,31 +234,37 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
     active = key;
     opener = trigger;
     const source = trigger.closest('.project').getBoundingClientRect();
-    const frame = positionDialog();
-    const loadFirst = populate(project);
-    initialMedia = loadFirst;
-    dialog.classList.add('is-entering');
+    frame = positionDialog();
+    const motion = canAnimate(source);
+    dialog.dataset.project = key;
+    populate(project);
+    if (motion) {
+      dialog.classList.add('is-entering');
+      sizeCover(source);
+    }
     content.inert = true;
     preserveScroll(() => {
       dialog.showModal();
       trigger.setAttribute('aria-expanded', 'true');
       dialog.focus({ preventScroll: true });
     });
-    if (!reduced.matches && typeof dialog.animate === 'function') {
-      animation = dialog.animate([
-        { transform: galleryTransform(source, frame) }, { transform: 'translate(0, 0) scale(1, 1)' },
-      ], { duration, easing, fill: 'both' });
-      try { await animation.finished; } catch { return false; }
-      if (current !== revision || !dialog.open) return false;
-      animation.cancel();
-      animation = null;
+    if (motion) {
+      const reveal = galleryReveal(source, frame);
+      // Resolve the transparent backdrop before transitioning it in.
+      win.getComputedStyle(dialog, '::backdrop').backgroundColor;
+      dialog.classList.add('has-backdrop');
+      try {
+        await startMotion(
+          [{ clipPath: reveal.clip }, { clipPath: fullClip }],
+          [{ transform: reveal.card }, { transform: reveal.expanded }],
+          [{ opacity: 0 }, { opacity: 0, offset: .34, easing: 'ease-out' }, { opacity: 1, offset: .88 }, { opacity: 1 }],
+          openDuration, openEasing,
+        );
+      } catch { if (current !== revision || !dialog.open) return false; }
     }
     if (current !== revision || !dialog.open) return false;
-    dialog.classList.remove('is-entering');
-    content.inert = false;
-    loadFirst();
-    initialMedia = null;
-    closeButton.focus({ preventScroll: true });
+    stopMotion();
+    settleOpen();
     return true;
   }
 
@@ -222,22 +273,35 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
     if (closing && animate) return;
     closing = true;
     const current = ++revision;
-    const visualFrame = dialog.getBoundingClientRect();
-    animation?.cancel();
-    animation = null;
+    const target = animate && opener?.isConnected && !work.inert
+      ? opener.closest('.project').getBoundingClientRect() : null;
+    const motion = target && canAnimate(target);
+    const reveal = motion ? galleryReveal(target, frame) : null;
+    // Escape can interrupt expansion. Capture all visible tracks before cancelling
+    // so the contraction starts from the exact on-screen pose.
+    const interrupted = motion && animation;
+    const startClip = interrupted ? win.getComputedStyle(dialog).clipPath : fullClip;
+    const startCover = interrupted ? win.getComputedStyle(cover).transform : reveal?.expanded;
+    const startOpacity = interrupted ? Number(win.getComputedStyle(content).opacity) : 1;
+    const elapsed = interrupted ? Number(animation[0].currentTime) : openDuration;
+    const duration = Math.max(120, Math.min(closeDuration, elapsed * closeDuration / openDuration));
+    stopMotion();
     pauseMedia();
     dialog.focus({ preventScroll: true });
     content.inert = true;
-    dialog.classList.remove('is-entering');
+    dialog.classList.remove('is-entering', 'has-backdrop');
     dialog.classList.add('is-closing');
-    if (animate && !reduced.matches && typeof dialog.animate === 'function' && opener?.isConnected && !work.inert) {
-      const frame = dialog.getBoundingClientRect();
-      const target = opener.closest('.project').getBoundingClientRect();
-      animation = dialog.animate([
-        { transform: galleryTransform(visualFrame, frame) }, { transform: galleryTransform(target, frame) },
-      ], { duration: 440, easing, fill: 'both' });
-      try { await animation.finished; } catch { return; }
-      if (current !== revision) return;
+    if (motion) {
+      sizeCover(target);
+      try {
+        await startMotion(
+          [{ clipPath: startClip }, { clipPath: reveal.clip }],
+          [{ transform: startCover }, { transform: reveal.card }],
+          [{ opacity: startOpacity, easing: 'ease-in-out' }, { opacity: 0, offset: .55 }, { opacity: 0 }],
+          duration, closeEasing,
+        );
+      } catch { if (current !== revision || !dialog.open) return; }
+      if (current !== revision || !dialog.open) return;
     }
     preserveScroll(() => {
       dialog.close();
@@ -259,7 +323,7 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
   closeButton.addEventListener('click', () => close());
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
   dialog.addEventListener('close', () => {
-    if (!active || closing) return;
+    if (dialog.open || !active || closing) return;
     revision++;
     finishClose(true);
   });
@@ -269,16 +333,11 @@ export function initProjects({ doc = document, win = window, beforeOpen = () => 
   win.addEventListener('resize', () => {
     if (!dialog.open) return;
     if (closing) { close({ animate: false }); return; }
-    positionDialog();
+    frame = positionDialog();
     if (animation) {
       revision++;
-      animation.cancel();
-      animation = null;
-      dialog.classList.remove('is-entering');
-      content.inert = false;
-      initialMedia?.();
-      initialMedia = null;
-      closeButton.focus({ preventScroll: true });
+      stopMotion();
+      settleOpen();
     }
   });
   win.addEventListener('pagehide', leave);
