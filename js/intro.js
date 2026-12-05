@@ -12,6 +12,28 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
   const template = doc.querySelector('#intro-door-template');
   if (!intro || !template || initialized.has(intro)) return;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
+  // Chrome can run this module while pre-opening an address-bar suggestion.
+  // That document is hidden until activation; don't spend its intro offscreen.
+  if (doc.prerendering) {
+    if (reduced.matches) return;
+    initialized.add(intro);
+    function stopWaiting() {
+      doc.removeEventListener('prerenderingchange', activate);
+      doc.removeEventListener('visibilitychange', activate);
+      win.removeEventListener('pagehide', stopWaiting);
+    }
+    function activate() {
+      // Browsers can update activation and visibility in either order.
+      if (doc.prerendering || doc.hidden) return;
+      stopWaiting();
+      initialized.delete(intro);
+      initIntro({ doc, win, createArt });
+    }
+    doc.addEventListener('prerenderingchange', activate);
+    doc.addEventListener('visibilitychange', activate);
+    win.addEventListener('pagehide', stopWaiting);
+    return;
+  }
   let reload = false;
   try { reload = win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload'; } catch { /* Navigation timing is optional. */ }
   const eligible = () => shouldPlayIntro({

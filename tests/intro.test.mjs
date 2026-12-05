@@ -51,6 +51,7 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   }
   doc.documentElement = { classList: { contains: () => overrides.enhanced ?? true } };
   doc.hidden = overrides.hidden ?? false;
+  doc.prerendering = overrides.prerendering ?? false;
   doc.readyState = overrides.readyState ?? 'complete';
   if (overrides.waitForFonts) doc.fonts = { ready: new Promise(resolve => { resolveFonts = resolve; }) };
   doc.activeElement = {};
@@ -355,4 +356,50 @@ test('motion changes, hiding, navigation, and native interaction immediately unc
   visibility.doc.hidden = true;
   visibility.doc.emit('visibilitychange');
   visibility.assertClean();
+});
+
+test('a prerendered home visit waits for foreground activation and plays exactly once', () => {
+  for (const visibilityFirst of [false, true]) {
+    const env = environment({ hidden: true, prerendering: true, frames: true });
+    env.start();
+    env.start();
+    assert.equal(env.artCalls.length, 0);
+    assert.equal(env.timers.size, 0, 'The intro deadline must not run in the hidden preview');
+    if (visibilityFirst) {
+      env.doc.hidden = false;
+      env.doc.emit('visibilitychange');
+      assert.equal(env.frames.size, 0);
+      env.doc.prerendering = false;
+      env.doc.emit('prerenderingchange');
+    } else {
+      env.doc.prerendering = false;
+      env.doc.emit('prerenderingchange');
+      assert.equal(env.frames.size, 0);
+      env.doc.hidden = false;
+      env.doc.emit('visibilitychange');
+    }
+    env.frame();
+    env.frame();
+    assert.equal(env.intro.hidden, false);
+    assert.equal(env.artCalls.length, 1);
+    env.doc.emit('prerenderingchange');
+    env.intro.emit('animationend', { animationName: 'open-shutter' });
+    env.assertClean();
+  }
+});
+
+test('activation still honors deep links and reduced motion; discarded previews clean up', () => {
+  for (const options of [{ hash: '#work' }, { reduced: true }]) {
+    const env = environment({ hidden: true, prerendering: true, ...options });
+    env.start();
+    env.doc.prerendering = false;
+    env.doc.hidden = false;
+    env.doc.emit('prerenderingchange');
+    env.assertClean();
+    assert.equal(env.artCalls.length, 0);
+  }
+  const discarded = environment({ hidden: true, prerendering: true });
+  discarded.start();
+  discarded.win.emit('pagehide');
+  discarded.assertClean();
 });
