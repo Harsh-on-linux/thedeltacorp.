@@ -215,11 +215,11 @@ html:has(.project-gallery[open]) { overflow: hidden; }
 .intro[hidden] { display: none; }
 .intro { position: fixed; z-index: 30; inset: 0; overflow: clip; --opening-duration: 2s; --opening-delay: 1.25s; --opening-ease: cubic-bezier(.45, 0, .55, 1); }
 .intro-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-.intro-curtain { fill: var(--black); }
-#intro-logo-lines { stroke: var(--paper); stroke-width: 1.1; stroke-linejoin: round; }
+.intro-curtain { fill: #000; }
+#intro-logo-lines { stroke: #fff; stroke-width: 1; stroke-linecap: butt; stroke-linejoin: miter; }
 #intro-logo-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-mark .75s var(--opening-ease) forwards; }
 #intro-logo-lines .intro-seam { animation-duration: .8s; animation-delay: .05s; }
-#intro-logo-lines .intro-center { animation-duration: .3s; animation-delay: .85s; stroke: #8da6ff; }
+#intro-logo-lines .intro-center { animation-duration: .3s; animation-delay: .85s; }
 .intro-shutter { animation: open-shutter var(--opening-duration) var(--opening-ease) var(--opening-delay) both; }
 .intro-gate { transform-box: view-box; animation: open-aperture var(--opening-duration) var(--opening-ease) var(--opening-delay) both; }
 .intro-plug { animation: open-center .18s ease-in var(--opening-delay) both; }

@@ -1,25 +1,33 @@
 import { createIntroArt } from './intro-art.js';
 
-const SESSION_KEY = 'tdc-intro-edge-lines-v4-seen';
+// Initialization belongs to this document, rather than a persisted tab session.
+const initialized = new WeakSet();
 
-export function shouldPlayIntro({ enhanced, reduced, hash, scroll, seen, hidden }) {
-  return enhanced && !reduced && (!hash || hash === '#home') && scroll < 2 && !seen && !hidden;
+export function shouldPlayIntro({ enhanced, reduced, hash, scroll, hidden, reload = false }) {
+  return enhanced && !reduced && !hidden && (reload || ((!hash || hash === '#home') && scroll < 2));
 }
 
 export function initIntro({ doc = document, win = window, createArt = createIntroArt } = {}) {
   const intro = doc.querySelector('.intro');
   const template = doc.querySelector('#intro-door-template');
-  if (!intro || !template) return;
+  if (!intro || !template || initialized.has(intro)) return;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
-  let seen = false;
-  try { seen = win.sessionStorage.getItem(SESSION_KEY) === '1'; } catch { /* Storage is optional. */ }
-  if (!shouldPlayIntro({
+  let reload = false;
+  try { reload = win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'reload'; } catch { /* Navigation timing is optional. */ }
+  const eligible = () => shouldPlayIntro({
     enhanced: doc.documentElement.classList.contains('scenes-ready'),
-    reduced: reduced.matches, hash: win.location.hash, scroll: win.scrollY, seen, hidden: doc.hidden,
-  })) return;
+    reduced: reduced.matches, hash: win.location.hash, scroll: win.scrollY, hidden: doc.hidden, reload,
+  });
+  if (!eligible()) return;
+  initialized.add(intro);
 
   let finished = false;
+  let queued = false;
+  let loading = false;
   let timer;
+  let startupTimer;
+  let fontTimer;
+  let frame = 0;
   const removers = [];
   function on(target, event, handler, options) {
     target.addEventListener(event, handler, options);
@@ -29,34 +37,76 @@ export function initIntro({ doc = document, win = window, createArt = createIntr
     if (finished) return;
     finished = true;
     win.clearTimeout(timer);
+    win.clearTimeout(startupTimer);
+    win.clearTimeout(fontTimer);
+    if (frame) win.cancelAnimationFrame?.(frame);
+    frame = 0;
     intro.hidden = true;
     removers.forEach(remove => remove());
     intro.querySelectorAll('.intro-art').forEach(art => art.remove());
   }
 
-  // A broken or unsupported animation cannot leave a curtain over the page.
-  timer = win.setTimeout(finish, 3900);
-  try {
-    const art = createArt(template, doc, win.innerWidth, win.innerHeight);
-    intro.append(art);
-    on(intro, 'animationend', event => {
-      if (event.animationName === 'open-shutter') finish();
-    });
-    // Finish before Tab/focus or a native scrolling gesture reaches the site.
-    on(win, 'keydown', finish, true);
-    on(win, 'pointerdown', finish, true);
-    on(win, 'wheel', finish, { passive: true });
-    on(win, 'touchstart', finish, { passive: true });
-    on(win, 'scroll', finish, { passive: true });
-    on(win, 'hashchange', finish);
-    on(win, 'resize', finish);
-    on(win, 'pagehide', finish);
-    on(doc, 'focusin', event => { if (!intro.contains(event.target)) finish(); });
-    on(doc, 'visibilitychange', () => { if (doc.hidden) finish(); });
-    on(reduced, 'change', finish);
-    intro.hidden = false;
-    try { win.sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* Still works without storage. */ }
-  } catch {
-    finish();
+  function start() {
+    frame = 0;
+    if (finished) return;
+    if (!eligible()) { finish(); return; }
+    win.clearTimeout(startupTimer);
+    win.clearTimeout(fontTimer);
+    // A broken animation cannot leave a curtain over the page.
+    timer = win.setTimeout(finish, 3900);
+    try {
+      const art = createArt(template, doc, win.innerWidth, win.innerHeight);
+      intro.append(art);
+      on(intro, 'animationend', event => {
+        if (event.animationName === 'open-shutter') finish();
+      });
+      // Initial browser/grid scroll and focus restoration have settled now.
+      on(win, 'scroll', finish, { passive: true });
+      on(doc, 'focusin', event => { if (!intro.contains(event.target)) finish(); });
+      intro.hidden = false;
+    } catch {
+      finish();
+    }
   }
+
+  function queueStart() {
+    if (finished || queued) return;
+    queued = true;
+    win.clearTimeout(fontTimer);
+    if (typeof win.requestAnimationFrame !== 'function' || typeof win.cancelAnimationFrame !== 'function') {
+      start();
+      return;
+    }
+    function afterFrame(callback) {
+      try { frame = win.requestAnimationFrame(callback); } catch { finish(); }
+    }
+    afterFrame(() => { if (!finished) afterFrame(start); });
+  }
+
+  function ready(event) {
+    if (event?.persisted) { finish(); return; }
+    if (finished || loading) return;
+    loading = true;
+    const fonts = doc.fonts?.ready;
+    if (fonts?.then) {
+      // Font-driven grid measurement runs before these callbacks. Never hold
+      // startup indefinitely if a font implementation does not settle.
+      fontTimer = win.setTimeout(queueStart, 150);
+      fonts.then(queueStart, queueStart);
+    } else queueStart();
+  }
+
+  // User input cancels pending startup as well as visible playback.
+  on(win, 'keydown', finish, true);
+  on(win, 'pointerdown', finish, true);
+  on(win, 'wheel', finish, { passive: true });
+  on(win, 'touchstart', finish, { passive: true });
+  on(win, 'hashchange', finish);
+  on(win, 'resize', finish);
+  on(win, 'pagehide', finish);
+  on(doc, 'visibilitychange', () => { if (doc.hidden) finish(); });
+  on(reduced, 'change', finish);
+  on(win, 'pageshow', ready);
+  startupTimer = win.setTimeout(finish, 3900);
+  if (doc.readyState === 'complete' || !doc.readyState) ready();
 }

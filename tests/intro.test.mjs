@@ -26,8 +26,12 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   const artworks = [];
   const artCalls = [];
   const timers = new Map();
+  const frames = new Map();
   const storage = new Map();
   let nextTimer = 0;
+  let nextFrame = 0;
+  let storageAccesses = 0;
+  let resolveFonts;
   let homeFocusCount = 0;
   const home = { focus(options) { homeFocusCount++; doc.activeElement = home; home.focusOptions = options; } };
   intro.hidden = true;
@@ -47,6 +51,8 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   }
   doc.documentElement = { classList: { contains: () => overrides.enhanced ?? true } };
   doc.hidden = overrides.hidden ?? false;
+  doc.readyState = overrides.readyState ?? 'complete';
+  if (overrides.waitForFonts) doc.fonts = { ready: new Promise(resolve => { resolveFonts = resolve; }) };
   doc.activeElement = {};
   doc.querySelector = selector => ({ '.intro': intro, '#intro-door-template': template, '.home-link': home })[selector];
   reduced.matches = overrides.reduced ?? false;
@@ -55,34 +61,54 @@ function environment({ storageFailure = false, artFailure = false, ...overrides 
   win.scrollY = overrides.scroll ?? 0;
   win.innerWidth = overrides.width ?? 1280;
   win.innerHeight = overrides.height ?? 720;
+  win.performance = { getEntriesByType() {
+    if (overrides.navigationFailure) throw new Error('Navigation timing unavailable');
+    return [{ type: overrides.reload ? 'reload' : 'navigate' }];
+  } };
+  if (overrides.frames) {
+    win.requestAnimationFrame = callback => { frames.set(++nextFrame, callback); return nextFrame; };
+    win.cancelAnimationFrame = id => frames.delete(id);
+  }
   win.sessionStorage = {
-    getItem(key) { if (storageFailure) throw new Error('Storage unavailable'); return storage.get(key); },
-    setItem(key, value) { if (storageFailure) throw new Error('Storage unavailable'); storage.set(key, value); },
+    getItem(key) { storageAccesses++; if (storageFailure) throw new Error('Storage unavailable'); return storage.get(key); },
+    setItem(key, value) { storageAccesses++; if (storageFailure) throw new Error('Storage unavailable'); storage.set(key, value); },
   };
   win.setTimeout = (callback, delay) => { timers.set(++nextTimer, { callback, delay }); return nextTimer; };
   win.clearTimeout = id => timers.delete(id);
   return {
-    doc, win, reduced, intro, home, artworks, artCalls, template, timers, storage,
+    doc, win, reduced, intro, home, artworks, artCalls, template, timers, frames, storage, resolveFonts,
     get homeFocusCount() { return homeFocusCount; },
+    get storageAccesses() { return storageAccesses; },
     start() { initIntro({ doc, win, createArt }); },
     expire() { for (const { callback } of [...timers.values()]) callback(); },
+    runTimer(delay) { for (const { callback, delay: wait } of [...timers.values()]) if (delay === wait) callback(); },
+    frame() { const pending = [...frames.values()]; frames.clear(); pending.forEach(callback => callback()); },
+    showPage(properties = {}) { doc.readyState = 'complete'; win.emit('pageshow', properties); },
     assertClean() {
       assert.equal(intro.hidden, true, 'The page is uncovered');
       assert.equal(artworks.length, 0, 'Temporary opening artwork is removed');
       assert.equal(timers.size, 0, 'The failsafe timer is cleared');
+      assert.equal(frames.size, 0, 'Pending startup frames are cancelled');
       for (const target of [intro, win, doc, reduced]) assert.equal(target.listenerCount, 0, 'All temporary listeners are removed');
     },
   };
 }
 
-test('intro eligibility respects home, restored scroll, motion, visibility, and session history', () => {
-  const eligible = { enhanced: true, reduced: false, hash: '', scroll: 0, seen: false, hidden: false };
+test('intro eligibility respects home, reloads, restored scroll, motion, and visibility', () => {
+  const eligible = { enhanced: true, reduced: false, hash: '', scroll: 0, hidden: false };
   assert.equal(shouldPlayIntro(eligible), true);
   assert.equal(shouldPlayIntro({ ...eligible, hash: '#home', scroll: 1 }), true);
   for (const override of [
     { enhanced: false }, { reduced: true }, { hash: '#work' }, { hash: '#main' },
-    { scroll: 2 }, { scroll: 900 }, { seen: true }, { hidden: true },
+    { scroll: 2 }, { scroll: 900 }, { hidden: true },
   ]) assert.equal(shouldPlayIntro({ ...eligible, ...override }), false, JSON.stringify(override));
+  assert.equal(shouldPlayIntro({ ...eligible, seen: true }), true, 'Old playback history is ignored');
+  for (const hash of ['', '#home', '#work', '#studio', '#contact']) {
+    assert.equal(shouldPlayIntro({ ...eligible, hash, scroll: 1800, reload: true }), true, hash);
+  }
+  for (const override of [{ enhanced: false }, { reduced: true }, { hidden: true }]) {
+    assert.equal(shouldPlayIntro({ ...eligible, reload: true, ...override }), false);
+  }
 });
 
 test('ineligible loads do not cover the page or install temporary work', () => {
@@ -95,19 +121,21 @@ test('ineligible loads do not cover the page or install temporary work', () => {
   }
 });
 
-test('a finished opening removes its artwork and prevents a second intro in the session', () => {
+test('a finished opening removes its artwork and guards duplicate initialization in one document', () => {
   const env = environment();
   env.start();
   assert.equal(env.intro.hidden, false);
   assert.equal(env.artworks.length, 1);
   assert.equal(env.timers.size, 1);
+  env.start();
+  assert.equal(env.artCalls.length, 1, 'Duplicate active initialization does not add another opening');
   env.intro.emit('animationend', { animationName: 'draw-mark' });
   assert.equal(env.intro.hidden, false, 'Drawing completion must not reveal the page prematurely');
   env.intro.emit('animationend', { animationName: 'open-shutter' });
   env.assertClean();
   env.start();
   env.assertClean();
-  assert.equal(env.artCalls.length, 1, 'A replay does not reconstruct the opening');
+  assert.equal(env.artCalls.length, 1, 'Duplicate initialization does not replay within one document');
 });
 
 test('the artwork factory receives the current viewport and its instance is removed on cancellation', () => {
@@ -119,16 +147,133 @@ test('the artwork factory receives the current viewport and its instance is remo
   env.assertClean();
 });
 
-test('playback history for the replaced opening does not suppress the corrected version', () => {
+test('stored playback history does not suppress a new eligible document or any full reload', () => {
   const env = environment();
   env.storage.set('tdc-intro-seen', '1');
   env.storage.set('tdc-intro-seams-v2-seen', '1');
   env.storage.set('tdc-intro-inner-lines-v3-seen', '1');
+  env.storage.set('tdc-intro-edge-lines-v4-seen', '1');
   env.start();
   assert.equal(env.intro.hidden, false);
   assert.equal(env.artworks.length, 1);
+  assert.equal(env.storageAccesses, 0, 'Playback does not read or write session storage');
   env.win.emit('keydown', { key: 'Escape' });
   env.assertClean();
+  for (const hash of ['', '#home', '#work', '#studio', '#contact']) {
+    const reload = environment({ reload: true, hash, scroll: 1800, storageFailure: true });
+    reload.start();
+    assert.equal(reload.intro.hidden, false, `${hash} reload constructs the opening`);
+    assert.equal(reload.artCalls.length, 1);
+    assert.equal(reload.storageAccesses, 0);
+    assert.equal(reload.win.location.hash, hash);
+    assert.equal(reload.win.scrollY, 1800, 'The target page position is preserved');
+    reload.expire();
+    reload.assertClean();
+  }
+});
+
+test('reload startup waits for page restoration and fonts before two animation frames', async () => {
+  const env = environment({ reload: true, hash: '#work', scroll: 720, readyState: 'interactive', frames: true, waitForFonts: true });
+  env.start();
+  assert.equal(env.intro.hidden, true);
+  assert.equal(env.artCalls.length, 0);
+  env.win.scrollY = 900;
+  env.win.emit('scroll');
+  env.doc.emit('focusin', { target: {} });
+  env.showPage();
+  env.win.emit('scroll'); // The grid's pageshow handler restores its scene.
+  assert.equal(env.frames.size, 0, 'Initial font measurement has not settled');
+  env.resolveFonts();
+  await Promise.resolve();
+  assert.equal(env.frames.size, 1);
+  env.frame();
+  assert.equal(env.artCalls.length, 0, 'One frame leaves time for queued restoration');
+  env.win.emit('scroll');
+  env.frame();
+  assert.equal(env.intro.hidden, false);
+  assert.equal(env.artCalls.length, 1);
+  assert.equal(env.win.location.hash, '#work');
+  assert.equal(env.win.scrollY, 900);
+  env.win.emit('scroll');
+  env.assertClean();
+});
+
+test('font readiness has a short fallback and a late resolution cannot replay the opening', async () => {
+  const env = environment({ reload: true, frames: true, waitForFonts: true });
+  env.start();
+  assert.equal(env.frames.size, 0);
+  env.runTimer(150);
+  env.frame();
+  env.frame();
+  assert.equal(env.intro.hidden, false);
+  assert.equal(env.artCalls.length, 1);
+  env.resolveFonts();
+  await Promise.resolve();
+  assert.equal(env.frames.size, 0);
+  assert.equal(env.artCalls.length, 1);
+  env.expire();
+  env.assertClean();
+});
+
+test('pending startup is cancelled immediately by input, navigation, resize, or hiding', async () => {
+  for (const event of ['keydown', 'pointerdown', 'wheel', 'touchstart', 'hashchange', 'resize', 'pagehide']) {
+    const env = environment({ reload: true, readyState: 'interactive', frames: true, waitForFonts: true });
+    env.start();
+    env.win.emit(event);
+    env.showPage();
+    env.resolveFonts();
+    await Promise.resolve();
+    env.frame();
+    env.frame();
+    env.assertClean();
+    assert.equal(env.artCalls.length, 0, event);
+  }
+  const hidden = environment({ reload: true, frames: true });
+  hidden.start();
+  hidden.doc.hidden = true;
+  hidden.doc.emit('visibilitychange');
+  hidden.frame();
+  hidden.assertClean();
+});
+
+test('a pending load or animation frame cannot retain listeners past its startup deadline', () => {
+  for (const options of [{ readyState: 'interactive' }, { frames: true }]) {
+    const env = environment({ reload: true, ...options });
+    env.start();
+    env.expire();
+    env.showPage();
+    env.frame();
+    env.assertClean();
+    assert.equal(env.artCalls.length, 0);
+  }
+});
+
+test('back-forward cache restoration does not play a pending reload opening', () => {
+  const env = environment({ reload: true, readyState: 'interactive', frames: true });
+  env.start();
+  env.showPage({ persisted: true });
+  env.frame();
+  env.assertClean();
+  assert.equal(env.artCalls.length, 0);
+});
+
+test('startup rechecks eligibility and handles unavailable timing or animation scheduling', () => {
+  const changed = environment({ frames: true });
+  changed.start();
+  changed.win.scrollY = 900;
+  changed.frame();
+  changed.frame();
+  changed.assertClean();
+  assert.equal(changed.artCalls.length, 0);
+  const timing = environment({ navigationFailure: true });
+  assert.doesNotThrow(() => timing.start());
+  assert.equal(timing.intro.hidden, false);
+  timing.expire();
+  timing.assertClean();
+  const frameFailure = environment({ frames: true });
+  frameFailure.win.requestAnimationFrame = () => { throw new Error('Scheduling unavailable'); };
+  assert.doesNotThrow(() => frameFailure.start());
+  frameFailure.assertClean();
 });
 
 test('Tab cancels synchronously without preventing native keyboard navigation', () => {
