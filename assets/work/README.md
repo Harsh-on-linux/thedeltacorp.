@@ -1,11 +1,11 @@
 # Project media
 
-These ten screenshots were supplied by the owner on December 5, 2026. WebP copies retain their dimensions and content; the source PNG files remain untouched. Cover crops are presentation styles, while the galleries display the complete images.
+These ten screenshots were supplied by the owner on December 5, 2026. WebP copies retain their dimensions and content; the source PNG files remain untouched. Cover crops are presentation styles, while the galleries display the complete images. Ad Aangan's homepage is the featured cover and first gallery image, followed by its welcome screen and footer. Its cover crop is anchored at the bottom to keep the original fullscreen hint outside the card.
 
 | Published asset | Supplied source | View |
 | --- | --- | --- |
-| `ad-aangan-intro.webp` | `Screenshot 2026-12-05 081627.png` | Welcome screen; card cover |
-| `ad-aangan-home.webp` | `Screenshot 2026-12-05 084655.png` | Homepage; includes the original fullscreen hint |
+| `ad-aangan-intro.webp` | `Screenshot 2026-12-05 081627.png` | Welcome screen |
+| `ad-aangan-home.webp` | `Screenshot 2026-12-05 084655.png` | Homepage; featured card cover; complete gallery image includes the original fullscreen hint |
 | `ad-aangan-footer.webp` | `codex-clipboard-297ac5c0-1caa-4f10-b61f-4b49106ac8c3.png` | Footer |
 | `hacko-intro.webp` | `Screenshot 2026-12-03 103642.png` | Opening screen; card cover |
 | `hacko-home.webp` | `Screenshot 2026-12-03 100449.png` | Homepage |
