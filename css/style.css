@@ -61,7 +61,8 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
 .project-open:hover h3 { color: var(--accent); }
 .project-open:focus-visible { outline-offset: -6px; }
 .project-cover { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
-.project-open[data-project="hacko"] .project-cover { object-position: left center; }
+.project-open[data-project="hacko"] .project-cover { object-position: center; }
+.project-open[data-project="samcon"] .project-cover { object-position: 50% 45%; }
 .project-caption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1rem 1.25rem; border-top: 1px solid var(--rule); }
 .project-caption h3 { font-size: clamp(1.375rem, 2.1vw, 2.5rem); }
 .project-caption > span { color: var(--muted); font-size: .8125rem; overflow-wrap: anywhere; text-align: right; }
@@ -70,7 +71,7 @@ h2 { font-size: clamp(2.25rem, 4vw, 5rem); line-height: 1.05; letter-spacing: -.
 .project-gallery:focus { outline: none; }
 html:has(.project-gallery[open]) { overflow: hidden; }
 .gallery-transition-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
-.project-gallery:has(.gallery-visit[href^="https://hacko.in"]) .gallery-transition-cover { object-position: left center; }
+.project-gallery:has(.gallery-visit[href^="https://samcon-two.vercel.app"]) .gallery-transition-cover { object-position: 50% 45%; }
 .gallery-content { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--paper); }
 .project-gallery.is-entering .gallery-transition-cover, .project-gallery.is-closing .gallery-transition-cover { opacity: 1; }
 .project-gallery.is-entering .gallery-content, .project-gallery.is-closing .gallery-content { opacity: 0; }
@@ -195,6 +196,8 @@ html:has(.project-gallery[open]) { overflow: hidden; }
   .scenes-ready .work-heading p { font-size: .8125rem; }
   .scenes-ready .project-grid { top: 24%; bottom: 14%; grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
   .project-open { grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .project-open[data-project="samcon"] .project-cover { object-fit: contain; background: #082445; }
+  .project-gallery:has(.gallery-visit[href^="https://samcon-two.vercel.app"]) .gallery-transition-cover { object-fit: contain; background: #082445; }
   .project-caption { flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; gap: .35rem; padding: .75rem; border-top: 0; border-left: 1px solid var(--rule); }
   .scene-work .project-caption h3 { font-size: 1.25rem; }
   .project-caption > span { font-size: .6875rem; text-align: left; }
