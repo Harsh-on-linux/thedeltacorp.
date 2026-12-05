@@ -1,26 +1,27 @@
 export const projectMedia = {
   hacko: {
-    name: 'Hacko', url: 'https://hacko.in/', cover: 'assets/work/hacko-cover.jpg', video: null,
+    name: 'Hacko', url: 'https://hacko.in/', cover: 'assets/work/hacko-intro.webp', video: null,
     images: [
-      { src: 'assets/work/hacko-cover.jpg', alt: 'Hacko homepage' },
-      { src: 'assets/work/hacko-detail-1.jpg', alt: 'Hacko hackathon discovery filters and listings' },
-      { src: 'assets/work/hacko-detail-2.jpg', alt: 'Hacko hackathon detail page' },
+      { src: 'assets/work/hacko-intro.webp', alt: 'Hacko opening screen with its mark on a textured gradient' },
+      { src: 'assets/work/hacko-home.webp', alt: 'Hacko homepage with hackathon discovery and live events' },
+      { src: 'assets/work/hacko-explore.webp', alt: 'Hacko hackathon discovery filters and listings' },
+      { src: 'assets/work/hacko-event.webp', alt: 'Hacko Online Coding Challenge event and team actions' },
     ],
   },
   'ad-aangan': {
-    name: 'Ad Aangan', url: 'https://ad-aangan.in/', cover: 'assets/work/ad-aangan-cover.jpg', video: null,
+    name: 'Ad Aangan', url: 'https://ad-aangan.in/', cover: 'assets/work/ad-aangan-intro.webp', video: null,
     images: [
-      { src: 'assets/work/ad-aangan-cover.jpg', alt: 'Ad Aangan homepage' },
-      { src: 'assets/work/ad-aangan-detail-1.jpg', alt: 'Ad Aangan Aurel House creative study' },
-      { src: 'assets/work/ad-aangan-detail-2.jpg', alt: 'Ad Aangan campaign design gallery' },
+      { src: 'assets/work/ad-aangan-intro.webp', alt: 'Ad Aangan welcome screen with a gold wordmark and arched architectural view' },
+      { src: 'assets/work/ad-aangan-home.webp', alt: 'Ad Aangan homepage with a residential courtyard and its project story' },
+      { src: 'assets/work/ad-aangan-footer.webp', alt: 'Ad Aangan footer with contact details and gold wordmark' },
     ],
   },
   samcon: {
-    name: 'Samcon', url: 'https://samcon-two.vercel.app/', cover: 'assets/work/samcon-cover.jpg', video: null,
+    name: 'Samcon', url: 'https://samcon-two.vercel.app/', cover: 'assets/work/samcon-footer.webp', video: 'assets/work/samcon-demo.webm',
     images: [
-      { src: 'assets/work/samcon-cover.jpg', alt: 'Samcon website footer' },
-      { src: 'assets/work/samcon-detail-1.jpg', alt: 'Samcon homepage featuring an electrical panel' },
-      { src: 'assets/work/samcon-detail-2.jpg', alt: 'Samcon panel ranges and application groups' },
+      { src: 'assets/work/samcon-footer.webp', alt: 'Samcon website footer with a blue gradient and large wordmark' },
+      { src: 'assets/work/samcon-home.webp', alt: 'Samcon homepage featuring an electrical panel' },
+      { src: 'assets/work/samcon-range.webp', alt: 'Samcon panel ranges and application groups' },
     ],
   },
 };

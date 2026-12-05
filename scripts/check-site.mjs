@@ -23,7 +23,7 @@ for (const module of ['main.js', 'grid.js', 'grid-math.js', 'scene-math.js', 'br
   const path = resolve(root, 'js', module);
   const source = readFileSync(path, 'utf8');
   for (const [, dependency] of source.matchAll(/from\s+['"](\.[^'"]+)['"]/g)) {
-    assert.ok(existsSync(resolve(dirname(path), dependency)), `Missing module ${dependency}`);
+    assert.ok(existsSync(resolve(dirname(path), dependency.split(/[?#]/)[0])), `Missing module ${dependency}`);
   }
 }
 
