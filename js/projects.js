@@ -9,10 +9,10 @@ export const projectMedia = {
     ],
   },
   'ad-aangan': {
-    name: 'Ad Aangan', url: 'https://ad-aangan.in/', cover: 'assets/work/ad-aangan-intro.webp', video: null,
+    name: 'Ad Aangan', url: 'https://ad-aangan.in/', cover: 'assets/work/ad-aangan-home.webp', video: null,
     images: [
-      { src: 'assets/work/ad-aangan-intro.webp', alt: 'Ad Aangan welcome screen with a gold wordmark and arched architectural view' },
       { src: 'assets/work/ad-aangan-home.webp', alt: 'Ad Aangan homepage with a residential courtyard and its project story' },
+      { src: 'assets/work/ad-aangan-intro.webp', alt: 'Ad Aangan welcome screen with a gold wordmark and arched architectural view' },
       { src: 'assets/work/ad-aangan-footer.webp', alt: 'Ad Aangan footer with contact details and gold wordmark' },
     ],
   },
