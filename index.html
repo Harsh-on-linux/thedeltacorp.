@@ -24,16 +24,16 @@
         <g class="grid-horizontal"><line x1="0" x2="1000" y1="120" y2="120"/><line x1="0" x2="1000" y1="380" y2="380"/><line x1="0" x2="1000" y1="500" y2="500"/><line x1="0" x2="1000" y1="870" y2="870"/></g>
       </svg>
       <section class="scene scene-home" id="home" aria-labelledby="hero-title" tabindex="-1">
-        <p class="home-description">Independent software studio.<br>Small tools for everyday software.</p>
         <div class="hero-brand"><span class="brand-mark"><img src="assets/logo.svg" alt="" width="252" height="220"></span><h1 id="hero-title" class="wordmark">theDeltaCorp.</h1></div>
+        <p class="home-description">Independent software studio.<br>Small tools for everyday software.</p>
         <a href="#work" class="scroll-link">Scroll to explore</a>
       </section>
       <section class="scene scene-work" id="work" aria-labelledby="work-title" tabindex="-1">
-        <div class="work-heading"><h2 id="work-title">Work</h2><p>Project spaces. Details to follow.</p></div>
+        <div class="work-heading"><h2 id="work-title">Work</h2><p>Open a project to explore.</p></div>
         <div class="project-grid">
-          <article class="project project-one"><h3>Project 01</h3><p>Placeholder</p></article>
-          <article class="project project-two"><h3>Project 02</h3><p>Placeholder</p></article>
-          <article class="project project-three"><h3>Project 03</h3><p>Placeholder</p></article>
+          <article class="project project-one"><a class="project-open" href="https://hacko.in/" data-project="hacko"><img class="project-cover" src="assets/work/hacko-cover.jpg" alt="Hacko website preview" width="1440" height="900" loading="lazy"><div class="project-caption"><h3>Hacko</h3><span>hacko.in</span></div></a></article>
+          <article class="project project-two"><a class="project-open" href="https://ad-aangan.in/" data-project="ad-aangan"><img class="project-cover" src="assets/work/ad-aangan-cover.jpg" alt="Ad Aangan website preview" width="1440" height="900" loading="lazy"><div class="project-caption"><h3>Ad Aangan</h3><span>ad-aangan.in</span></div></a></article>
+          <article class="project project-three"><a class="project-open" href="https://samcon-two.vercel.app/" data-project="samcon"><img class="project-cover" src="assets/work/samcon-cover.jpg" alt="Samcon website footer" width="1440" height="900" loading="lazy"><div class="project-caption"><h3>Samcon</h3><span>samcon-two.vercel.app</span></div></a></article>
         </div>
       </section>
       <section class="scene scene-studio" id="studio" aria-labelledby="studio-title" tabindex="-1">
@@ -49,6 +49,13 @@
       </section>
     </div>
   </main>
+  <dialog class="project-gallery" aria-labelledby="gallery-title" tabindex="-1">
+    <img class="gallery-transition-cover" alt="" width="1440" height="900">
+    <div class="gallery-content">
+      <header class="gallery-header"><h2 id="gallery-title"></h2><div class="gallery-actions"><a class="gallery-visit" href="https://hacko.in/" target="_blank" rel="noopener noreferrer">Visit site</a><button class="gallery-close" type="button" autofocus>Close</button></div></header>
+      <div class="gallery-body"><div class="gallery-viewer"></div><div class="gallery-thumbnails" aria-label="Gallery views"></div><p class="gallery-status" role="status"></p></div>
+    </div>
+  </dialog>
   <div class="grid-brand" aria-hidden="true"><img src="assets/logo.svg" alt="" width="252" height="220"></div>
   <div class="intro" hidden>
     <template id="intro-door-template">

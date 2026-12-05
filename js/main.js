@@ -1,8 +1,10 @@
 import { initGrid } from './grid.js';
 import { initIntro } from './intro.js';
+import { initProjects } from './projects.js';
 
-initGrid();
+const grid = initGrid();
 initIntro();
+initProjects({ beforeOpen: () => grid?.settle('work') });
 
 const copyButton = document.querySelector('.copy-email');
 const copyStatus = document.querySelector('#copy-status');

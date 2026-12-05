@@ -24,6 +24,9 @@ jobs:
           node --check js/intro.js
           node --check js/intro-art.js
           node --check js/intro-math.js
+          node --check js/projects.js
+          node --check js/text-motion.js
+          node --check js/text-motion-math.js
       - name: Check page links and local assets
         run: node scripts/check-site.mjs
       - name: Test scroll geometry
