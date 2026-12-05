@@ -14,7 +14,7 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 
 ## Files
 
-- `index.html` contains the page structure, studio copy, and project slots.
+- `index.html` contains the page structure, studio copy, project cards, and gallery dialog.
 - `css/style.css` defines the responsive layout, typography, grid, and interaction states.
 - `js/main.js` initializes page interactions.
 - `js/grid.js` manages the stationary scenes and four vertical/four horizontal SVG rules.
@@ -24,24 +24,41 @@ Open [localhost:4173](http://localhost:4173). Serve the files over HTTP so brows
 - `js/intro.js` manages the optional opening, cancellation, session memory, and cleanup.
 - `js/intro-math.js` derives the opening geometry from the logo's aperture and four seams.
 - `js/intro-art.js` builds the SVG curtain and its attached logo pieces.
+- `js/projects.js` defines project media and manages gallery expansion, selection, focus, and playback.
 - `AGENTS.md` describes design, accessibility, verification, and Git workflow expectations.
 - `assets/fonts/` contains the self-hosted Instrument Serif Italic wordmark font and its license.
 - `assets/logo.png` is the supplied source logo, stored unchanged.
 - `assets/logo.svg` is its geometric vector trace, used for the displayed logo.
+- `assets/work/` holds curated project covers, screenshots, and available demo recordings.
 - `tests/grid-math.test.mjs` protects interpolation and scroll-range edge cases.
 - `tests/scene-math.test.mjs` protects scene separation, blank transitions, and point interpolation.
 - `tests/grid-layouts.test.mjs` checks the actual desktop/mobile presets for ordered, bounded rules throughout transitions.
 - `tests/brand-math.test.mjs` checks the moving logo, grid alignment, viewport bounds, and reversed travel.
 - `tests/intro.test.mjs` checks opening eligibility, cancellation, focus, session memory, and failure cleanup.
 - `tests/intro-geometry.test.mjs` checks shutter partitions, outward movement, and complete viewport coverage.
+- `tests/projects.test.mjs` checks gallery bounds, opening and closing, interrupted animation, focus, and media lifecycle.
+- `js/text-motion.js` and `js/text-motion-math.js` provide reversible letter and word reveals within the scene fades.
+- `tests/text-motion.test.mjs` protects directional travel, staggering, the blank interval, semantics, and fallback cleanup.
 - `scripts/check-site.mjs` verifies page anchors, local assets, and module references.
 - `docs/design.md` records the clarified design plan and transition phases.
 
-## Adding real projects
+## Project galleries
 
-The numbered work slots are intentionally empty placeholders. Replace a slot with verified project information when the studio supplies it. Add a link only when its destination exists, and retain the scene layout and accessible reading order.
+Work contains the three owner-supplied sites: [Hacko](https://hacko.in/), [Ad Aangan](https://ad-aangan.in/), and [Samcon](https://samcon-two.vercel.app/). Each card expands from its grid cell into a native gallery dialog within the Work grid. Visitors can select screenshots, play an available demo, close the gallery, or visit the live site. Without JavaScript or native dialog support, the cards remain ordinary links to those sites.
 
-Do not invent product names, capabilities, results, or decorative artwork to fill an empty slot.
+Use Samcon's footer screenshot as its cover and its product section for the requested hover-showcase recording. Keep covers and gallery screenshots in `assets/work/`. Only configure a demo path after a real recording exists; `video: null` keeps the image gallery usable while a recording is pending. Do not substitute fabricated motion for a captured interaction or invent project capabilities, results, client relationships, or studio roles.
+
+The gallery loads its selected media after expansion. Available video is muted, has playback controls, and may start automatically after opening; reduced motion and hidden documents suppress autoplay. Switching media or closing the gallery releases the player, and hiding the page pauses it. Close and Escape restore the opener's focus. Leaving Work closes the gallery; resizing recalculates its bounds while retaining selected media. Reduced motion uses immediate opening and closing.
+
+Curated project captures requested for publication belong in version control under `assets/work/`. Temporary capture files, browser state, and QA screenshots stay in ignored `.local/` or `.artifacts/` directories.
+
+The owner stopped further capture on December 5, 2026 and will provide the final media. Existing screenshots remain until those replacements arrive; demo paths remain unset. The earlier experimental Samcon recording is not used by the page.
+
+## Text motion and mobile layout
+
+Headings reveal by letter and supporting copy by word over short local offsets. Scrolling down lifts outgoing text and raises incoming text into its resting position; reverse scrolling retraces the same motion. Travel is limited to `.4em` for the wordmark and `.55em` elsewhere. Scene containers stay fixed, and every text unit clears during the grid's blank transition interval. Original accessible text remains separate from its presentational visual copy. Reduced motion and natural-flow fallbacks show the original text without animation.
+
+Home, studio, and contact groups are centered inside the actual grid cells. Mobile project cards pair thumbnails with vertically centered captions. The studio heading, copy, and team occupy successive cells; contact actions have distinct, centered rows. Short screens keep normal document flow.
 
 ## Verification
 
@@ -56,11 +73,14 @@ node --check js/brand-math.js
 node --check js/intro.js
 node --check js/intro-math.js
 node --check js/intro-art.js
+node --check js/projects.js
+node --check js/text-motion.js
+node --check js/text-motion-math.js
 node scripts/check-site.mjs
 node --test tests/*.test.mjs
 ```
 
-In a browser, check scene changes, keyboard focus, deep links, navigation, contact actions, mobile layouts, and natural-flow fallbacks. Content must remain readable without JavaScript.
+In a browser, check scene changes, keyboard focus, deep links, navigation, contact actions, mobile layouts, and natural-flow fallbacks. For every project, verify the cover, cell expansion, image selection, available video playback, Visit site link, Close/Escape focus return, resize, and hidden-page pause. Confirm that Samcon uses the footer cover and the product-showcase recording when available. Content and live-site links must remain usable without JavaScript.
 
 Enhanced mode requires a viewport at least 320px wide and 620px high, with no reduced-motion preference. A sticky viewport holds four absolute scenes while a `400svh` main element provides native scroll progress. Outgoing content clears completely before the grid moves; the next content appears only after the rules settle. Inactive scenes are inert and hidden from assistive technology; a scene becomes active only above `.5` opacity. Header anchors map to scene positions and preserve hash navigation.
 
@@ -72,12 +92,16 @@ It plays on the first eligible home visit per tab session. Playback memory is ve
 
 During the first grid transition, the logo moves from the wordmark to a compact Home target at the top left. It follows the grid in later scenes and retraces its path when scrolling home. This persistent navigation mark is the exception to the scene-content blank interval; scene text still clears completely before grid motion. Its Home target remains at least 44px.
 
-The edge-drawn opening passes all 38 tests, JavaScript syntax checks, and site-integrity checks. Geometry tests protect screen-edge line origins, inward direction, aperture endpoints, seam partitions, outward shutter travel, and complete viewport coverage. At 1280×720, paused drawing and opening frames confirmed that the four lines grow inward from the edges before the rectangle forms and the shutters open. Real-time playback completed and removed the artwork, without horizontal overflow or console warnings/errors. Previous 320×620 browser checks covered the same shutter geometry; the current line endpoints are tested across five viewport proportions.
+The preceding edge-drawn opening verification passed 38 tests, JavaScript syntax checks, and site-integrity checks. Geometry tests protect screen-edge line origins, inward direction, aperture endpoints, seam partitions, outward shutter travel, and complete viewport coverage. At 1280×720, paused drawing and opening frames confirmed that the four lines grow inward from the edges before the rectangle forms and the shutters open. Real-time playback completed and removed the artwork, without horizontal overflow or console warnings/errors. Previous 320×620 browser checks covered the same shutter geometry; the current line endpoints are tested across five viewport proportions. Record gallery validation and final media availability with the project-gallery change; the preceding results do not establish its browser verification.
 
 The preceding scene verification at 1280×720, 1440×900, and 320×620 covered logo docking and return, visible keyboard focus, a blank scene-content interval with the stage pinned at zero, navigation/history, deep links, and copy-email feedback. At 320×560 the page used natural document flow. Reduced-motion and JavaScript-free behavior were reviewed in source, not separately browser-emulated. Local browser previews used loopback port 4174 because port 4173 was unavailable in this session.
+
+December 5 verification passed all 62 tests, JavaScript syntax checks, site integrity, and whitespace checks. Browser DOM and keyboard checks on port 4173 confirmed upward departure, staggered rising text, reverse scroll, and a completely blank interval with the stage pinned at zero at 1280×720. At 320×620, home, studio, contact, and project captions fit without horizontal overflow; Samcon's gallery opened at the Work-grid bounds, loaded its footer image, and returned focus on Escape without moving the background. At 320×560, original text and all scenes remained available in natural flow. At 1440×900, the studio groups aligned with their grid cells without overflow. No browser console warnings or errors appeared. No further screenshots or recordings were taken. Reduced-motion behavior is covered by source and automated checks; final video playback awaits owner-supplied media.
 
 See `AGENTS.md` before making changes. Use focused branches and meaningful commits, and record validation in the corresponding pull request.
 
 ## History provenance
 
 The redesign and its refinements were implemented on December 4, 2026. At the repository owner's explicit request, the first redesign uses retrospective Git author and committer dates on August 24, 25, 26, 28, and 30, 2026. Refinements continue that authorized workflow on September 1–2, 2026, previously verified empty dates. These timestamps do not record when the work was performed. The original August 18–19 commits are preserved. GitHub PR creation and merge times retain their actual dates.
+
+The project-gallery implementation also began on December 4, 2026. New project content and gallery additions use actual author and committer dates; the earlier retrospective redesign authorization does not extend to this work.

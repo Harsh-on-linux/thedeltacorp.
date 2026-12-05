@@ -4,11 +4,19 @@ The latest clarification keeps a full-page grid close in character to the suppli
 
 ## Composition
 
-Use four scenes: home, work, studio, and contact. Four full-height vertical rules and four full-width horizontal rules move into each scene's layout. Keep axes ordered so rules never cross. Empty project slots mask internal rules and share the grid's thin borders.
+Use four scenes: home, work, studio, and contact. Four full-height vertical rules and four full-width horizontal rules move into each scene's layout. Keep axes ordered so rules never cross. Project cards mask internal rules and share the grid's thin borders.
 
-The home scene uses a geometric SVG trace of the supplied logo, a compact Instrument Serif Italic wordmark, and concise studio copy. Store the supplied PNG unchanged as the source. The vector keeps the silhouette, seams, and central rotated rectangular aperture while removing the raster texture. Work contains clearly numbered empty project slots. Studio contains the three founders and their supplied roles. Contact contains the email action. Keep functional navigation available throughout. Omit definitions, kickers, invented project stories, decorative illustrations, and team symbols.
+The home scene uses a geometric SVG trace of the supplied logo, a compact Instrument Serif Italic wordmark, and concise studio copy. Store the supplied PNG unchanged as the source. The vector keeps the silhouette, seams, and central rotated rectangular aperture while removing the raster texture. Work presents the supplied Hacko, Ad Aangan, and Samcon sites through curated covers and galleries. Studio contains the three founders and their supplied roles. Contact contains the email action. Keep functional navigation available throughout. Omit definitions, kickers, invented project stories, decorative illustrations, and team symbols.
 
 Use paper `#f2f2ee`, ink `#20201e`, muted text `#646460`, rules `#d2d2cc`, and cobalt `#294ecc` for accents and interaction states. Keep the off-white field and generous whitespace; the black background belongs to the opening.
+
+## Project galleries
+
+Clicking a project expands its grid cell into a native dialog aligned with the Work grid. Show gallery controls after the expansion settles. Keep the gallery within viewport bounds, with native scrolling for its media and thumbnails on small screens. Reduced motion opens and closes immediately. Without JavaScript or dialog support, the project cards retain their live-site links.
+
+The gallery contains curated screenshots and a real demo recording when available. Samcon's cover must show its footer; its requested video must show the product hover showcase. Store publication assets under `assets/work/`, and keep temporary recording files and QA screenshots in ignored directories. Add a video path only after the recording exists. Captured site content does not establish the studio's role, client relationship, or project results.
+
+Keep a visible Close button, Escape handling, and native modal focus containment. Return focus to the opening card after closing. Pause video when the document is hidden and release it when switching media or closing. Available video may start muted after opening, with controls; suppress autoplay for reduced motion or hidden documents. Close the gallery when Work becomes inactive, and recalculate its frame on resize without reloading the selected media. The card expansion is a Work interaction; scene changes still use the blank transition interval below.
 
 ## Opening
 
@@ -20,7 +28,7 @@ Do not display a Skip intro button. Native input, including Escape, Tab, scrolli
 
 ## Transitions
 
-Native page scroll provides progress through a `400svh` main element. Its sticky viewport holds all four scenes in place. Do not intercept wheel or touch events, and do not translate scene content vertically.
+Native page scroll provides progress through a `400svh` main element. Its sticky viewport holds all four scene containers in place. Do not intercept wheel or touch events. Headings stagger by letter and supporting text by word over local offsets, limited to `.4em` for the wordmark and `.55em` for other copy. Downward scrolling lifts outgoing text and raises the next text into place; upward scrolling retraces the same positions. All units finish within the existing scene fades and stay absent throughout the grid movement. Keep original text accessible and mark the visual copy `aria-hidden`. Natural-flow and reduced-motion layouts show the original text.
 
 For each transition between adjacent scenes:
 
@@ -34,6 +42,8 @@ For each transition between adjacent scenes:
 
 Use smooth easing for the geometry. No two scenes should be visibly present at once. Inactive scenes are `inert` and `aria-hidden`; interaction transfers only when a scene's opacity exceeds `.5`. Preserve meaningful keyboard focus when a scene leaves.
 
+Center home, studio, and contact text groups inside their grid cells using flex or grid alignment. Mobile uses thumbnail-and-caption project rows, then separate centered cells for the studio heading, copy, team, and contact actions. Maintain the measurable logo origin for its travel animation.
+
 The logo is persistent navigation chrome and is exempt from the scene-content blank interval. During the first 35–65% grid movement, it moves from the home wordmark into the top-left grid position. It follows subsequent geometry, returns along the same path on reverse scroll, and keeps a 44px Home target. Scene text stays stationary and follows the visibility phases above.
 
 ## Navigation and fallbacks
@@ -44,6 +54,6 @@ Enhance only at widths of at least 320px and heights of at least 620px, with no 
 
 ## Verification
 
-Test scene separation, blank intervals, interpolation, boundary progress, logo placement, and opening eligibility and cleanup. Opening geometry tests must protect the logo seam partitions, outward normal travel, and complete viewport coverage. Run syntax checks, site integrity checks, and the GitHub workflow. Browser-check early, middle, and final opening states, the stationary viewport, reversed transitions, anchors, deep links, keyboard focus, responsive layouts, and fallbacks. Record only results actually observed.
+Test scene separation, blank intervals, interpolation, boundary progress, logo placement, and opening eligibility and cleanup. Opening geometry tests must protect the logo seam partitions, outward normal travel, and complete viewport coverage. Gallery tests must protect viewport bounds, interrupted expansion, media selection and cleanup, focus return, reduced motion, resize, and navigation away from Work. Run syntax checks, site integrity checks, and the GitHub workflow. Browser-check every project cover and gallery, available video playback, Close/Escape, keyboard focus, narrow screens, early/middle/final opening states, the stationary viewport, reversed transitions, anchors, deep links, and fallbacks. Record only results actually observed and identify any recording still pending.
 
-This refinement was implemented on December 4, 2026. Retrospective Git dates documented in the README do not represent the implementation date.
+The opening and gallery refinement began on December 4, 2026. Directional text motion and mobile alignment were implemented on December 5, 2026. The owner will supply replacement project media; do not capture further screenshots or recordings. Retrospective Git dates documented in the README do not represent these implementation dates.

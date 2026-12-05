@@ -1,6 +1,7 @@
 import { clamp, interpolateGrid, lerp } from './grid-math.js';
 import { sceneState } from './scene-math.js';
 import { brandPlacement } from './brand-math.js';
+import { createTextMotion } from './text-motion.js';
 
 // Full-page rules retain the reference's quiet grid, with our own proportions.
 export const desktopGrids = [
@@ -27,6 +28,7 @@ export function initGrid() {
   const home = document.querySelector('.home-link');
   const rootStyle = document.documentElement.style;
   if (!flow || !stage || !scenes.length || vertical.length !== 4 || horizontal.length !== 4) return;
+  const textMotion = createTextMotion(scenes);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const suitable = matchMedia('(min-width: 320px) and (min-height: 620px)');
   const portrait = matchMedia('(max-width: 767px)');
@@ -88,6 +90,7 @@ export function initGrid() {
       scene.style.opacity = opacity;
       scene.classList.toggle('is-visible', opacity > .001);
     });
+    textMotion.render(position);
     const visible = state.opacities.findIndex(opacity => opacity > .5);
     setAccess(visible);
     navLinks.forEach(link => {
@@ -142,6 +145,7 @@ export function initGrid() {
       draw();
     } else {
       brandOrigin = null;
+      textMotion.render(position, false);
       cancelAnimationFrame(frame);
       frame = 0;
       scenes.forEach(scene => {
@@ -177,7 +181,15 @@ export function initGrid() {
   });
   addEventListener('scroll', requestFrame, { passive: true });
   addEventListener('resize', measure);
-  addEventListener('pageshow', measure);
+  addEventListener('pageshow', event => {
+    measure();
+    // A fresh load can restore native scroll after the module's first draw.
+    // Reapply its deep link once; BFCache restores and resizes keep their place.
+    if (!event.persisted) {
+      const index = scenes.findIndex(scene => `#${scene.id}` === location.hash);
+      if (index >= 0) navigate(index, true, false);
+    }
+  });
   reduced.addEventListener('change', measure);
   suitable.addEventListener('change', measure);
   portrait.addEventListener('change', measure);
@@ -190,4 +202,10 @@ export function initGrid() {
   measure();
   const initial = scenes.findIndex(scene => `#${scene.id}` === location.hash);
   if (initial >= 0) navigate(initial, true, false);
+  return {
+    settle(id) {
+      const index = scenes.findIndex(scene => scene.id === id);
+      if (index >= 0) navigate(index, true, false);
+    },
+  };
 }
